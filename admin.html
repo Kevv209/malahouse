@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MALA HOUSE — Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f5ef;color:#20211f;font-family:Arial,sans-serif;min-height:100vh;display:grid;place-items:center;padding:20px}
+.card{background:#fffefa;border:1px solid #e9e5da;border-radius:22px;padding:32px;width:100%;max-width:420px;box-shadow:0 15px 45px #0000000d}
+.logo{font-size:35px;margin-bottom:12px}
+h1{margin:0;font-size:25px}
+.sub{color:#777b76;font-size:13px;line-height:1.6;margin:8px 0 25px}
+label{display:block;font-size:11px;font-weight:bold;margin:16px 0 7px;color:#686b65}
+input{width:100%;padding:13px;border:1px solid #e9e5da;border-radius:10px;font-size:14px}
+button{width:100%;margin-top:20px;padding:14px;border:0;border-radius:10px;background:#e76f35;color:white;font-weight:bold;font-size:14px;cursor:pointer}
+button:disabled{opacity:.6}
+#message{font-size:13px;line-height:1.5;margin-top:16px;color:#bd4d43}
+#dashboard{display:none}
+.small{font-size:12px;color:#777;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="logo">🥢</div>
+  <h1>MALA HOUSE</h1>
+  <p class="sub">Admin Portal<br>Sign in with an authorized administrator account.</p>
+
+  <section id="login">
+    <label>EMAIL ADDRESS</label>
+    <input id="email" type="email" placeholder="admin@example.com" autocomplete="username">
+    <label>PASSWORD</label>
+    <input id="password" type="password" placeholder="Your password" autocomplete="current-password">
+    <button id="loginBtn" onclick="login()">Sign in to dashboard</button>
+    <div id="message"></div>
+  </section>
+
+  <section id="dashboard">
+    <h2>Welcome, Admin! 👋</h2>
+    <p class="sub">Your account has been verified.</p>
+    <p id="adminEmail"></p>
+    <button onclick="logout()">Sign out</button>
+    <p class="small">MALA HOUSE · ADMIN ACCESS</p>
+  </section>
+</div>
+
+<script>
+const SUPABASE_URL = "https://fbrlhzkvtjvatuihlhwh.supabase.co";
+const SUPABASE_KEY = "sb_publishable_huZCPN-jyYEUqeqLnXIKEQ_bHW1x30Q";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+async function login(){
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const msg = document.getElementById("message");
+  const btn = document.getElementById("loginBtn");
+
+  msg.style.color = "#bd4d43";
+  msg.textContent = "";
+
+  if(!email || !password){
+    msg.textContent = "Please enter your email and password.";
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = "Checking account...";
+
+  try {
+    const {data,error} = await db.auth.signInWithPassword({email,password});
+    if(error) throw error;
+
+    const {data:admin,error:adminError} = await db
+      .from("admin_users")
+      .select("user_id")
+      .eq("user_id",data.user.id)
+      .maybeSingle();
+
+    if(adminError) throw adminError;
+
+    if(!admin){
+      await db.auth.signOut();
+      throw new Error("This account is not authorized as an admin.");
+    }
+
+    document.getElementById("login").style.display = "none";
+    document.getElementById("dashboard").style.display = "block";
+    document.getElementById("adminEmail").textContent = data.user.email;
+
+  } catch(error) {
+    msg.textContent = error.message || "Sign in failed.";
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Sign in to dashboard";
+  }
+}
+
+async function logout(){
+  await db.auth.signOut();
+  location.reload();
+}
+
+db.auth.getSession().then(async ({data})=>{
+  if(!data.session) return;
+
+  const user = data.session.user;
+  const {data:admin,error} = await db
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id",user.id)
+    .maybeSingle();
+
+  if(admin && !error){
+    document.getElementById("login").style.display = "none";
+    document.getElementById("dashboard").style.display = "block";
+    document.getElementById("adminEmail").textContent = user.email;
+  } else {
+    await db.auth.signOut();
+  }
+});
+</script>
+</body>
+</html>
