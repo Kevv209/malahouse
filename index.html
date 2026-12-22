@@ -77,8 +77,15 @@ body{background:radial-gradient(ellipse at 90% 0%,#eee5d5 0,transparent 34%),var
 <footer class="foot">MALA HOUSE · AUTHENTIC FLAVOUR, THOUGHTFULLY PREPARED</footer>
 </main>
 <div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const MENU=[{id:'classic',name:'Classic Malatang',cn:'经典麻辣烫',desc:'Build-your-own spicy soup with fresh ingredients.',price:15,emoji:'🍜'},{id:'beef',name:'Premium Beef Malatang',cn:'牛肉麻辣烫',desc:'A rich, warming bowl with tender beef slices.',price:22,emoji:'🥘'},{id:'tomato',name:'Tomato Egg Rice',cn:'番茄炒蛋饭',desc:'Chinese-style tomato and scrambled egg over rice.',price:12,emoji:'🍅'},{id:'dumplings',name:'Pork Dumplings',cn:'猪肉饺子',desc:'Juicy dumplings, served with a dipping sauce.',price:10,emoji:'🥟'}];
+const SUPABASE_URL="https://fbrlhzkvtjvatuihlhwh.supabase.co";
+const SUPABASE_KEY="sb_publishable_huZCPN-jyYEUqeqLnXIKEQ_bHW1x30Q";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let menuLoaded=false;
+const FALLBACK_MENU=[{id:'classic',name:'Classic Malatang',cn:'经典麻辣烫',desc:'Build-your-own spicy soup with fresh ingredients.',price:15,emoji:'🍜'},{id:'beef',name:'Premium Beef Malatang',cn:'牛肉麻辣烫',desc:'A rich, warming bowl with tender beef slices.',price:22,emoji:'🥘'},{id:'tomato',name:'Tomato Egg Rice',cn:'番茄炒蛋饭',desc:'Chinese-style tomato and scrambled egg over rice.',price:12,emoji:'🍅'},{id:'dumplings',name:'Pork Dumplings',cn:'猪肉饺子',desc:'Juicy dumplings, served with a dipping sauce.',price:10,emoji:'🥟'}];
+let MENU=[];
+[{id:'classic',name:'Classic Malatang',cn:'经典麻辣烫',desc:'Build-your-own spicy soup with fresh ingredients.',price:15,emoji:'🍜'},{id:'beef',name:'Premium Beef Malatang',cn:'牛肉麻辣烫',desc:'A rich, warming bowl with tender beef slices.',price:22,emoji:'🥘'},{id:'tomato',name:'Tomato Egg Rice',cn:'番茄炒蛋饭',desc:'Chinese-style tomato and scrambled egg over rice.',price:12,emoji:'🍅'},{id:'dumplings',name:'Pork Dumplings',cn:'猪肉饺子',desc:'Juicy dumplings, served with a dipping sauce.',price:10,emoji:'🥟'}];
 let cart={};
 const money=n=>'¥'+Number(n).toFixed(0);
 const I18N={
@@ -113,7 +120,7 @@ function applyLanguage(){
  translating=false;
  try{localStorage.setItem("mala-house-lang",language)}catch(e){}
 }
-function setLanguage(value){language=value;renderMenu();renderCart();applyLanguage();}
+function setLanguage(value){language=value;renderMenu();renderCart();applyLanguage();loadPublicMenu();}
 const observer=new MutationObserver(()=>{if(!translating)applyLanguage()});
 observer.observe(document.body,{subtree:true,childList:true,characterData:true});
 function renderMenu(){document.getElementById('menuGrid').innerHTML=MENU.map(item=>`<article class="food-card"><div class="food-art">${item.emoji}</div><div class="food-info"><h3>${item.name}</h3><p>${item.cn} · ${item.desc}</p><div class="food-bottom"><span class="price">${money(item.price)}</span><button class="add-btn" onclick="addToCart('${item.id}')">＋ ${language==="en"?"Add":language==="id"?"Tambah":"添加"}</button></div></div></article>`).join('');applyLanguage();}
@@ -121,12 +128,57 @@ function addToCart(id){cart[id]=(cart[id]||0)+1;renderCart();toast(language==="e
 function changeQty(id,delta){cart[id]=Math.max(0,(cart[id]||0)+delta);if(!cart[id])delete cart[id];renderCart();}
 function cartTotal(){return MENU.reduce((s,m)=>s+m.price*(cart[m.id]||0),0)}
 function renderCart(){const entries=MENU.filter(m=>cart[m.id]);const count=entries.reduce((s,m)=>s+cart[m.id],0);document.getElementById('cartCount').textContent=`(${count})`;document.getElementById('cartTotal').textContent=money(cartTotal());document.getElementById('placeOrder').textContent=(language==="en"?"Continue to checkout":language==="id"?"Lanjut ke pembayaran":"继续结账")+" · "+money(cartTotal());document.getElementById('placeOrder').disabled=!count;document.getElementById('placeOrder').style.opacity=count?1:.55;document.getElementById('cartItems').innerHTML=entries.length?entries.map(m=>`<div class="cart-line"><div><strong>${m.name}</strong><small>${money(m.price)} ${language==="en"?"each":language==="id"?"per item":"每份"}</small></div><div class="qty"><button onclick="changeQty('${m.id}',-1)">−</button><b>${cart[m.id]}</b><button onclick="changeQty('${m.id}',1)">+</button></div></div>`).join(''):(language==="en"?"<div class='cart-empty'>Your cart is empty.<br>Add something delicious!</div>":language==="id"?"<div class='cart-empty'>Keranjangmu kosong.<br>Tambahkan makanan lezat!</div>":"<div class='cart-empty'>购物车为空。<br>添加美味餐品吧！</div>");applyLanguage();}
-function placeOrder(){
+async function placeOrder(){
+ const button=document.getElementById('placeOrder');
+ const customerName=document.getElementById('customerName').value.trim();
  const count=Object.values(cart).reduce((sum,qty)=>sum+qty,0);
  if(!count){toast(language==="en"?"Please select a dish first":language==="id"?"Pilih menu terlebih dahulu":"请先选择餐品");return;}
- toast(language==="en"?"Secure online ordering is coming soon. Your selection has not been submitted.":language==="id"?"Pemesanan online sedang disiapkan. Pilihanmu belum dikirim.":"在线点餐服务即将开放。您的选择尚未提交。");
+ if(!customerName){toast(language==="en"?"Please enter your name first":language==="id"?"Masukkan nama kamu terlebih dahulu":"请先输入姓名");document.getElementById('customerName').focus();return;}
+ if(!menuLoaded || MENU.some(m=>!m.dbId && cart[m.id])){
+  toast(language==="en"?"Menu service is unavailable. Please refresh and try again.":language==="id"?"Menu belum terhubung. Muat ulang halaman lalu coba lagi.":"菜单服务暂不可用，请刷新后重试。");return;
+ }
+ button.disabled=true;
+ const oldLabel=button.textContent;
+ button.textContent=language==="en"?"Submitting order…":language==="id"?"Mengirim pesanan…":"正在提交订单…";
+ try{
+  const items=MENU.filter(m=>cart[m.id]).map(m=>({menu_id:m.dbId,quantity:cart[m.id]}));
+  const {data,error}=await db.rpc('place_order',{p_customer_name:customerName,p_items:items});
+  if(error)throw error;
+  if(!data || data.success!==true || !data.order_number)throw new Error("The ordering service returned an unexpected response.");
+  cart={};document.getElementById('customerName').value='';document.getElementById('orderNote').value='';
+  renderCart();
+  const message=language==="en"
+   ?`Order submitted! Your order number is ${data.order_number}. Total ${money(data.total)}.`
+   :language==="id"
+    ?`Pesanan berhasil dikirim! Nomor pesanan: ${data.order_number}. Total ${money(data.total)}.`
+    :`订单提交成功！订单号：${data.order_number}。总计 ${money(data.total)}。`;
+  toast(message);
+  alert(message);
+ }catch(error){
+  console.error("MALA HOUSE checkout error:",error);
+  const detail=error?.message||"Unknown error";
+  toast((language==="id"?"Pesanan gagal dikirim: ":language==="zh"?"提交订单失败：":"Order failed: ")+detail);
+ }finally{
+  button.disabled=false;button.textContent=oldLabel;renderCart();
+ }
+}
+async function loadPublicMenu(){
+ try{
+  const {data,error}=await db.from('menu').select('id,name,description,price,is_available').eq('is_available',true).order('created_at',{ascending:true});
+  if(error)throw error;
+  if(!data || !data.length)throw new Error("No available menu items were found in the database.");
+  const emojiByName={"Classic Malatang":"🍜","Premium Beef Malatang":"🥘","Tomato Egg Rice":"🍅","Pork Dumplings":"🥟"};
+  MENU=data.map(row=>({id:String(row.id),dbId:row.id,name:row.name,cn:"",desc:row.description||"",price:Number(row.price),emoji:emojiByName[row.name]||"🥢"}));
+  menuLoaded=true;const hint=document.querySelector('.cart .hint');if(hint)hint.textContent=language==='id'?'Pesanan akan dikirim dengan aman ke MALA HOUSE.':'Your order will be securely submitted to MALA HOUSE.';renderMenu();renderCart();
+ }catch(error){
+  console.error("MALA HOUSE menu load error:",error);
+  menuLoaded=false;
+  const hint=document.querySelector('.cart .hint');
+  if(hint)hint.textContent=language==="id"?"Menu belum berhasil dimuat dari server. Coba muat ulang halaman.":"Menu could not be loaded from the ordering server. Please refresh the page.";
+  toast("Menu connection error: "+(error.message||"Please refresh."));
+ }
 }
 function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(window._toastTimer);window._toastTimer=setTimeout(()=>el.classList.remove('show'),2500)}
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-renderMenu();renderCart();applyLanguage();
+renderMenu();renderCart();applyLanguage();loadPublicMenu();
 </script></body></html>
