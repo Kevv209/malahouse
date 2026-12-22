@@ -1,167 +1,157 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MALA HOUSE Admin</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<style>
-:root{--bg:#10110f;--side:#171815;--panel:#1d1f1b;--line:#30332d;--txt:#f4f1e9;--muted:#999b91;--orange:#ed7842;--green:#68b88a}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px Inter,Arial,sans-serif}button,input{font:inherit}button{cursor:pointer}.btn{border:0;border-radius:8px;padding:10px 13px;font-weight:700}.primary{background:var(--orange);color:#21150f}.soft{background:#30322c;color:var(--txt)}.danger{background:#492622;color:#ffaaa0}
-#login{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at top,#39271d,var(--bg) 60%)}.loginbox{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:32px}.loginbox h1{margin:8px 0}.muted{color:var(--muted)}.field{margin:15px 0}.field label{display:block;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:1px;margin-bottom:7px}.field input{width:100%;background:#111;border:1px solid var(--line);color:white;padding:12px;border-radius:8px}.language-select{background:#22241f;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:11px;font-weight:750}#loginError{color:#ff9b8d;font-size:12px;margin-top:10px}
-#app{display:none}.side{position:fixed;inset:0 auto 0 0;width:245px;background:var(--side);border-right:1px solid var(--line);padding:22px 14px;display:flex;flex-direction:column}.brand{padding:8px 12px 24px;border-bottom:1px solid var(--line);font-size:19px;font-weight:900;letter-spacing:1px}.brand small{display:block;font-size:9px;color:var(--muted);letter-spacing:2px;margin-top:6px}.group{font-size:9px;color:#777b70;font-weight:900;letter-spacing:1.5px;padding:23px 12px 8px}.nav button{width:100%;display:block;text-align:left;background:none;border:0;color:#b9bbb2;padding:12px;border-radius:8px;margin:2px 0;font-size:12px;font-weight:700}.nav button.active,.nav button:hover{background:#38271f;color:#ffb18a}.sidefoot{margin-top:auto;border-top:1px solid var(--line);padding-top:12px;color:var(--muted);font-size:10px;overflow-wrap:anywhere}.sidefoot button{display:block;background:none;border:0;color:#ddd;padding:12px 0}
-main{margin-left:245px;padding:27px 30px;max-width:1700px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}.top h1{font-size:25px;margin:0 0 5px}.top p{margin:0;color:var(--muted);font-size:12px}.live{color:var(--green);font-size:10px;font-weight:900}.page{display:none}.page.active{display:block}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:15px}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px}.stat{padding:17px}.stat small{color:var(--muted);font-size:9px;font-weight:900;letter-spacing:1px}.stat b{display:block;font-size:26px;margin:12px 0 5px}.stat span{font-size:10px;color:var(--muted)}.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}.panel{padding:18px;margin-bottom:14px;min-width:0}.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}.head h3{font-size:13px;margin:0}.chart{height:230px;position:relative}.toolbar{display:flex;gap:8px;flex-wrap:wrap}.search{background:#111;border:1px solid var(--line);color:white;padding:9px;border-radius:8px;width:230px}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:650px}th{text-align:left;color:#85887d;font-size:9px;letter-spacing:1px;padding:11px;border-bottom:1px solid var(--line)}td{font-size:11px;padding:13px 11px;border-bottom:1px solid #292b26}.status{padding:5px 8px;border-radius:20px;font-size:9px;background:#40321f;color:#f2c477}.status.accepted,.status.ready,.status.completed{background:#20392c;color:#8cdbab}.status.cooking{background:#24334a;color:#9dc4fa}.status.rejected{background:#482622;color:#ff9b90}.sel{background:#111;color:white;border:1px solid var(--line);padding:7px;border-radius:7px}.menuGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.menuCard,.customer{background:#242620;border:1px solid var(--line);padding:15px;border-radius:10px}.menuCard h4{margin:0 0 6px;font-size:13px}.menuCard p,.customer span{font-size:10px;color:var(--muted)}.price{font-size:19px;font-weight:900;margin:12px 0}.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{font-size:9px;padding:7px 9px}.formrow{display:grid;grid-template-columns:2fr 1fr;gap:10px}.empty{padding:35px;text-align:center;color:var(--muted);font-size:12px}.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.kpi{background:#242620;padding:15px;border-radius:9px}.kpi small{font-size:9px;color:var(--muted)}.kpi b{display:block;margin-top:8px;font-size:18px}.notice{font-size:10px;line-height:1.6;color:var(--muted);margin-top:12px}.toast{display:none;position:fixed;right:20px;bottom:20px;background:#f4eee4;color:#211;padding:12px 16px;border-radius:8px;z-index:20}
-@media(max-width:950px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.menuGrid{grid-template-columns:repeat(2,1fr)}}@media(max-width:650px){.side{position:static;width:100%;padding:12px}.brand{padding:5px 8px 10px}.group,.sidefoot{display:none}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;width:auto}.side nav{display:flex;flex-wrap:wrap}main{margin:0;padding:15px}.stats{gap:8px}.stat{padding:12px}.stat b{font-size:21px}.menuGrid,.kpis{grid-template-columns:1fr}.top{align-items:flex-start}}
-</style></head><body>
-<section id="login"><div class="loginbox"><div style="display:flex;justify-content:flex-end"><select id="loginLang" class="language-select" aria-label="Language" onchange="setLanguage(this.value)"><option value="en">🇬🇧 English</option><option value="id">🇮🇩 Bahasa Indonesia</option><option value="zh">🇨🇳 中文</option></select></div><div style="font-size:28px">🥢</div><h1>MALA HOUSE</h1><div class="muted">RESTAURANT CONTROL CENTER · ADMIN ACCESS</div><div class="field"><label>EMAIL ADDRESS</label><input id="email" type="email" placeholder="admin@example.com"></div><div class="field"><label>PASSWORD</label><input id="password" type="password" placeholder="Password"></div><button class="btn primary" style="width:100%" id="loginBtn" onclick="login()">Sign in to dashboard</button><div id="loginError"></div></div></section>
-<div id="app"><aside class="side"><div class="brand">🥢 MALA HOUSE<small>RESTAURANT MANAGEMENT</small></div><div class="group">OVERVIEW</div><nav class="nav">
-<button class="active" data-p="dashboard" onclick="go('dashboard')">▦ &nbsp; Dashboard</button><button data-p="orders" onclick="go('orders')">▤ &nbsp; Orders</button><button data-p="menu" onclick="go('menu')">☷ &nbsp; Menu Management</button>
-<div class="group">BUSINESS</div><button data-p="customers" onclick="go('customers')">♙ &nbsp; Customers</button><button data-p="analytics" onclick="go('analytics')">▥ &nbsp; Sales & Analytics</button><button data-p="finance" onclick="go('finance')">￥ &nbsp; Finance</button><button data-p="products" onclick="go('products')">✧ &nbsp; Product Analytics</button>
-<div class="group">MANAGEMENT</div><button data-p="staff" onclick="go('staff')">♧ &nbsp; Staff & Access</button><button data-p="settings" onclick="go('settings')">⚙ &nbsp; Settings</button></nav><div class="sidefoot" id="sideEmail">Admin account<button onclick="logout()">↪ &nbsp; Sign out</button></div></aside>
-<main><header class="top"><div><h1 id="title">Dashboard</h1><p id="subtitle">Your restaurant at a glance. Keep service moving.</p></div><div style="display:flex;align-items:center;gap:12px"><select id="appLang" class="language-select" aria-label="Language" onchange="setLanguage(this.value)"><option value="en">🇬🇧 EN</option><option value="id">🇮🇩 ID</option><option value="zh">🇨🇳 中文</option></select><div class="live">● LIVE DATA</div></div></header>
-<section class="page active" id="p-dashboard"><div class="stats"><div class="stat"><small>TODAY'S REVENUE</small><b id="todayRevenue">¥0.00</b><span>Accepted orders today</span></div><div class="stat"><small>TODAY'S ORDERS</small><b id="todayOrders">0</b><span>Orders placed today</span></div><div class="stat"><small>NEW / PENDING</small><b id="pending">0</b><span>Waiting for action</span></div><div class="stat"><small>AVAILABLE MENU ITEMS</small><b id="menuCount">0</b><span>Active products</span></div></div><div class="grid"><div class="panel"><div class="head"><h3>Revenue overview</h3><span class="muted" style="font-size:10px">Last 7 days</span></div><div class="chart"><canvas id="revenueChart"></canvas></div></div><div class="panel"><div class="head"><h3>Order status</h3></div><div class="chart"><canvas id="statusChart"></canvas></div></div></div><div class="panel"><div class="head"><h3>Recent orders</h3><button class="btn soft" onclick="go('orders')">View all →</button></div><div id="recent" class="empty">Loading…</div></div></section>
-<section class="page" id="p-orders"><div class="panel"><div class="head"><h3>Order management</h3><div class="toolbar"><input id="orderSearch" class="search" placeholder="Search order / customer" oninput="renderOrders()"><button class="btn soft" onclick="loadAll()">↻ Refresh</button></div></div><div id="ordersTable" class="empty">Loading…</div></div></section>
-<section class="page" id="p-menu"><div class="panel"><div class="head"><h3>Add menu product</h3></div><div class="formrow"><div class="field"><label>PRODUCT NAME</label><input id="newName" placeholder="Signature Beef Malatang"></div><div class="field"><label>PRICE (¥)</label><input id="newPrice" type="number" min="0" step=".01" placeholder="22"></div></div><div class="field"><label>DESCRIPTION</label><input id="newDescription" placeholder="Describe your product"></div><div class="field"><label>IMAGE URL (OPTIONAL)</label><input id="newImage" placeholder="https://..."></div><button class="btn primary" onclick="addMenu()">＋ Add product</button></div><div class="panel"><div class="head"><h3>Menu catalogue</h3><button class="btn soft" onclick="loadMenu()">↻ Refresh</button></div><div id="menuGrid" class="menuGrid"></div></div></section>
-<section class="page" id="p-customers"><div class="panel"><div class="head"><h3>Customer directory</h3><span class="muted" style="font-size:10px">Based on order history</span></div><div id="customerList" class="menuGrid"></div><div class="notice">Customer information is derived from customer names in orders. Phone/email profiles are not in the current database yet.</div></div></section>
-<section class="page" id="p-analytics"><div class="stats"><div class="stat"><small>ALL-TIME ORDERS</small><b id="allOrders">0</b></div><div class="stat"><small>ALL-TIME SALES</small><b id="allRevenue">¥0</b></div><div class="stat"><small>AVERAGE ORDER VALUE</small><b id="avgOrder">¥0</b></div><div class="stat"><small>COMPLETED ORDERS</small><b id="completed">0</b></div></div><div class="panel"><div class="head"><h3>Daily sales trend · Last 14 days</h3></div><div class="chart"><canvas id="trendChart"></canvas></div></div></section>
-<section class="page" id="p-finance"><div class="panel"><div class="head"><h3>Finance workspace</h3><span class="status">Setup required</span></div><div class="kpis"><div class="kpi"><small>RECORDED ORDER SALES</small><b id="financeSales">¥0</b></div><div class="kpi"><small>EXPENSES</small><b>Not configured</b></div><div class="kpi"><small>NET PROFIT</small><b>Not available</b></div></div><p class="notice">The current database has orders and menu data, but no expense, inventory, supplier, payroll or capital records. We must add those before calculating profit. Revenue is not profit.</p></div></section>
-<section class="page" id="p-products"><div class="panel"><div class="head"><h3>Product performance</h3></div><div id="productTable" class="empty">Loading…</div></div></section>
-<section class="page" id="p-staff"><div class="panel"><div class="head"><h3>Staff & access</h3><span class="status">Protected</span></div><div class="kpis"><div class="kpi"><small>SIGNED-IN ACCOUNT</small><b id="staffEmail">—</b></div><div class="kpi"><small>ACCESS LEVEL</small><b>Administrator</b></div><div class="kpi"><small>PUBLIC SIGN-UP</small><b>Disabled</b></div></div><p class="notice">Access is verified against admin_users using the authenticated user ID. Manage authorized accounts through Supabase.</p></div></section>
-<section class="page" id="p-settings"><div class="panel"><div class="head"><h3>Restaurant settings</h3></div><div class="kpis"><div class="kpi"><small>RESTAURANT</small><b>MALA HOUSE</b></div><div class="kpi"><small>CURRENCY</small><b>CNY · ¥</b></div><div class="kpi"><small>DATABASE</small><b>Supabase</b></div></div><p class="notice">Opening hours, tax rules, payment integrations and restaurant profile settings will need their own configuration fields and backend workflows.</p></div></section>
-</main></div><div class="toast" id="toast"></div>
-<script>
-const SUPABASE_URL="https://fbrlhzkvtjvatuihlhwh.supabase.co";
-const SUPABASE_KEY="sb_publishable_huZCPN-jyYEUqeqLnXIKEQ_bHW1x30Q";
-let db=null, clientInitError=null, user=null,orders=[],items=[],menu=[],charts={};
-function loadExternalScript(src){
- return new Promise((resolve,reject)=>{
-  const existing=[...document.scripts].find(x=>x.src===src);
-  if(existing){if(existing.dataset.loaded==="yes")return resolve();existing.addEventListener("load",resolve,{once:true});existing.addEventListener("error",reject,{once:true});return;}
-  const tag=document.createElement("script");tag.src=src;tag.onload=()=>{tag.dataset.loaded="yes";resolve()};tag.onerror=()=>reject(new Error("Could not load "+src));document.head.appendChild(tag);
- });
-}
-async function ensureClient(){
- if(db)return db;
- if(!window.supabase?.createClient){
-  const sources=[
-   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
-   "https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js"
-  ];
-  let loaded=false,lastError=null;
-  for(const src of sources){try{await loadExternalScript(src);if(window.supabase?.createClient){loaded=true;break;}}catch(e){lastError=e;}}
-  if(!loaded)throw new Error("Supabase library did not load. Check your internet connection or browser content blocker, then refresh. "+(lastError?.message||""));
- }
- db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
- return db;
-}
-const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),money=n=>"¥"+Number(n||0).toFixed(2),isSale=o=>["accepted","cooking","ready","completed"].includes(o.status),key=d=>new Date(d).toLocaleDateString("en-CA");
-function toast(s){$("toast").textContent=s;$("toast").style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$("toast").style.display="none",2600)}
-function go(p){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));$("p-"+p).classList.add("active");document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.p===p));const names={dashboard:"Dashboard",orders:"Orders",menu:"Menu Management",customers:"Customers",analytics:"Sales & Analytics",finance:"Finance",products:"Product Analytics",staff:"Staff & Access",settings:"Restaurant Settings"};$("title").textContent=names[p];if(p==="orders")renderOrders();if(p==="customers")renderCustomers();if(p==="products")renderProducts()}
-async function verify(u){const {data,error}=await db.from("admin_users").select("user_id").eq("user_id",u.id).maybeSingle();if(error)throw error;if(!data)throw Error("This account is not an authorized administrator.")}
-async function login(){
- const b=$("loginBtn"),msg=$("loginError");
- b.disabled=true;b.textContent="Connecting…";msg.textContent="Checking secure connection to Supabase…";
- try{
-  await ensureClient();
-  const email=$("email").value.trim(),password=$("password").value;
-  if(!email||!password)throw new Error("Please enter both email and password.");
-  b.textContent="Signing in…";msg.textContent="Authenticating administrator…";
-  const {data,error}=await db.auth.signInWithPassword({email,password});
-  if(error)throw error;
-  msg.textContent="Verifying administrator access…";
-  await verify(data.user);
-  msg.textContent="Login successful. Loading dashboard…";
-  await start(data.user);
- }catch(e){
-  msg.textContent="Login error: "+(e?.message||String(e));
-  if(db){try{await db.auth.signOut()}catch(_){}}
- }finally{
-  b.disabled=false;b.textContent="Sign in to dashboard";
- }
-}
-window.login=login;
-async function start(u){
- user=u;
- $("login").style.display="none";$("app").style.display="block";
- $("sideEmail").textContent=u.email;$("staffEmail").textContent=u.email;
- await loadAll();
- if(!window.Chart){
-  try{await loadExternalScript("https://cdn.jsdelivr.net/npm/chart.js");drawCharts();}
-  catch(e){toast("Charts library unavailable; other dashboard features can still work.");}
- }
- if(!window.live)window.live=db.channel("mala-house-admin")
-  .on("postgres_changes",{event:"*",schema:"public",table:"orders"},loadAll)
-  .on("postgres_changes",{event:"*",schema:"public",table:"order_items"},loadAll)
-  .on("postgres_changes",{event:"*",schema:"public",table:"menu"},loadMenu).subscribe();
-}
-async function logout(){if(window.live)await db.removeChannel(window.live);await db.auth.signOut();location.reload()}
-async function loadAll(){await Promise.all([loadOrders(),loadMenu()]);drawCharts()}
-async function loadOrders(){let {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false}).limit(500);if(error){toast("Orders: "+error.message);return}orders=data||[];if(orders.length){let r=await db.from("order_items").select("*").in("order_id",orders.map(o=>o.id));if(r.error){toast("Order items: "+r.error.message);items=[]}else items=r.data||[]}else items=[];renderOrders();renderDashboard();renderAnalytics();renderCustomers();renderProducts()}
-async function loadMenu(){let {data,error}=await db.from("menu").select("*").order("created_at",{ascending:false});if(error){toast("Menu: "+error.message);return}menu=data||[];renderMenu();renderDashboard()}
-function rows(list,actions){return `<div class="tablewrap"><table><thead><tr><th>ORDER</th><th>CUSTOMER</th><th>DATE</th><th>TOTAL</th><th>STATUS</th>${actions?"<th>UPDATE</th>":""}</tr></thead><tbody>${list.map(o=>`<tr><td><b>${esc(o.order_number||String(o.id).slice(0,8))}</b></td><td>${esc(o.customer_name||"Guest")}</td><td>${new Date(o.created_at).toLocaleString()}</td><td>${money(o.total)}</td><td><span class="status ${esc(o.status)}">${esc(o.status)}</span></td>${actions?`<td><select class="sel" onchange="changeStatus('${esc(o.id)}',this.value)">${["new","accepted","cooking","ready","completed","rejected"].map(s=>`<option value="${s}" ${o.status===s?"selected":""}>${s}</option>`).join("")}</select></td>`:""}</tr>`).join("")}</tbody></table></div>`}
-function renderOrders(){let q=($("orderSearch")?.value||"").toLowerCase(),list=orders.filter(o=>(String(o.order_number||"")+" "+String(o.customer_name||"")).toLowerCase().includes(q));$("ordersTable").innerHTML=list.length?rows(list,true):'<div class="empty">No matching orders.</div>'}
-async function changeStatus(id,status){let {error}=await db.from("orders").update({status}).eq("id",id);if(error){toast(error.message);return}toast("Order status updated");await loadOrders()}
-function renderDashboard(){let today=key(new Date()),t=orders.filter(o=>key(o.created_at)===today);$("todayRevenue").textContent=money(t.filter(isSale).reduce((s,o)=>s+Number(o.total||0),0));$("todayOrders").textContent=t.length;$("pending").textContent=orders.filter(o=>o.status==="new").length;$("menuCount").textContent=menu.filter(m=>m.is_available).length;$("recent").innerHTML=orders.length?rows(orders.slice(0,6),false):'<div class="empty">No orders yet. Customer orders will appear here.</div>'}
-function renderMenu(){$("menuGrid").innerHTML=menu.length?menu.map(m=>`<article class="menuCard"><h4>${esc(m.name)}</h4><p>${esc(m.description||"No description")}</p><div class="price">${money(m.price)}</div><small class="muted">${m.is_available?"● Available":"○ Unavailable"}</small><div class="actions" style="margin-top:12px"><button class="btn soft" onclick="editMenu('${esc(m.id)}')">Edit</button><button class="btn soft" onclick="toggleMenu('${esc(m.id)}',${!m.is_available})">${m.is_available?"Disable":"Enable"}</button><button class="btn danger" onclick="deleteMenu('${esc(m.id)}')">Delete</button></div></article>`).join(""):'<div class="empty">No menu products.</div>'}
-async function addMenu(){let name=$("newName").value.trim(),price=Number($("newPrice").value),description=$("newDescription").value.trim(),image_url=$("newImage").value.trim()||null;if(!name||!Number.isFinite(price)||price<=0){toast("Enter product name and valid price");return}let {error}=await db.from("menu").insert([{name,price,description,image_url,is_available:true}]);if(error){toast(error.message);return}["newName","newPrice","newDescription","newImage"].forEach(x=>$(x).value="");toast("Product added");await loadMenu()}
-async function editMenu(id){let m=menu.find(x=>String(x.id)===String(id));if(!m)return;let name=prompt("Product name",m.name);if(name===null)return;let p=prompt("Price (¥)",m.price);if(p===null)return;let description=prompt("Description",m.description||"");if(description===null)return;let price=Number(p);if(!name.trim()||!Number.isFinite(price)||price<=0){toast("Invalid name or price");return}let {error}=await db.from("menu").update({name:name.trim(),price,description}).eq("id",id);if(error){toast(error.message);return}toast("Product updated");await loadMenu()}
-async function toggleMenu(id,v){let {error}=await db.from("menu").update({is_available:v}).eq("id",id);if(error){toast(error.message);return}toast("Availability updated");await loadMenu()}
-async function deleteMenu(id){if(!confirm("Delete this menu item?"))return;let {error}=await db.from("menu").delete().eq("id",id);if(error){toast(error.message);return}toast("Product deleted");await loadMenu()}
-function renderAnalytics(){let a=orders.filter(isSale),rev=a.reduce((s,o)=>s+Number(o.total||0),0);$("allOrders").textContent=orders.length;$("allRevenue").textContent=money(rev);$("avgOrder").textContent=money(a.length?rev/a.length:0);$("completed").textContent=orders.filter(o=>o.status==="completed").length;$("financeSales").textContent=money(rev)}
-function renderCustomers(){let m={};orders.forEach(o=>{let n=o.customer_name||"Guest";m[n]??={count:0,total:0};m[n].count++;m[n].total+=Number(o.total||0)});let list=Object.entries(m).sort((a,b)=>b[1].count-a[1].count);$("customerList").innerHTML=list.length?list.map(([n,v])=>`<div class="customer"><b>${esc(n)}</b><span>${v.count} order(s) · ${money(v.total)} order value</span></div>`).join(""):'<div class="empty">No customer orders yet.</div>'}
-function renderProducts(){let m={};items.forEach(i=>{let n=i.item_name||"Unnamed";m[n]??={qty:0,sales:0};m[n].qty+=Number(i.quantity||0);m[n].sales+=Number(i.price||0)*Number(i.quantity||0)});let list=Object.entries(m).sort((a,b)=>b[1].qty-a[1].qty);$("productTable").innerHTML=list.length?`<div class="tablewrap"><table><thead><tr><th>PRODUCT</th><th>UNITS SOLD</th><th>ITEM SALES</th></tr></thead><tbody>${list.map(([n,v])=>`<tr><td>${esc(n)}</td><td>${v.qty}</td><td>${money(v.sales)}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">No product sales recorded.</div>'}
-function drawCharts(){if(!window.Chart)return;let days=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);days.push(key(d))}let vals=days.map(k=>orders.filter(o=>key(o.created_at)===k&&isSale(o)).reduce((s,o)=>s+Number(o.total||0),0));chart("revenueChart","bar",days.map(k=>new Date(k+"T12:00:00").toLocaleDateString("en",{weekday:"short"})),vals,"Revenue");chart("statusChart","doughnut",["New","Accepted","Cooking","Ready","Completed","Rejected"],["new","accepted","cooking","ready","completed","rejected"].map(s=>orders.filter(o=>o.status===s).length),"Orders");let ds=[];for(let i=13;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);ds.push(key(d))}chart("trendChart","line",ds.map(k=>new Date(k+"T12:00:00").toLocaleDateString("en",{month:"short",day:"numeric"})),ds.map(k=>orders.filter(o=>key(o.created_at)===k&&isSale(o)).reduce((s,o)=>s+Number(o.total||0),0)),"Sales")}
-function chart(id,type,labels,data,label){let el=$(id);if(!el)return;if(charts[id])charts[id].destroy();charts[id]=new Chart(el,{type,data:{labels,datasets:[{label,data,backgroundColor:type==="doughnut"?["#ed7842","#d9a15f","#7297c4","#68b88a","#9b83bd","#a95b50"]:type==="line"?"rgba(237,120,66,.15)":"#ed7842",borderColor:"#ed7842",borderWidth:type==="line"?2:0,borderRadius:5,fill:type==="line",tension:.35}]},options:{maintainAspectRatio:false,plugins:{legend:{display:type==="doughnut",labels:{color:"#aaa",font:{size:10}}}},scales:type==="doughnut"?{}:{x:{ticks:{color:"#999"},grid:{display:false}},y:{ticks:{color:"#999"},grid:{color:"#30332d"}}}}})}
-const ADMIN_I18N={
-id:{
-"RESTAURANT MANAGEMENT":"MANAJEMEN RESTORAN","OVERVIEW":"RINGKASAN","BUSINESS":"BISNIS","MANAGEMENT":"MANAJEMEN",
-"Dashboard":"Dasbor","Orders":"Pesanan","Menu Management":"Manajemen Menu","Customers":"Pelanggan","Sales & Analytics":"Penjualan & Analitik","Finance":"Keuangan","Product Analytics":"Analitik Produk","Staff & Access":"Staf & Akses","Settings":"Pengaturan","Restaurant Settings":"Pengaturan Restoran",
-"Your restaurant at a glance. Keep service moving.":"Pantau restoran secara menyeluruh dan jaga operasional tetap lancar.","● LIVE DATA":"● DATA LANGSUNG",
-"TODAY'S REVENUE":"PENDAPATAN HARI INI","TODAY'S ORDERS":"PESANAN HARI INI","NEW / PENDING":"BARU / MENUNGGU","AVAILABLE MENU ITEMS":"MENU TERSEDIA","Accepted orders today":"Pesanan diterima hari ini","Orders placed today":"Pesanan dibuat hari ini","Waiting for action":"Menunggu tindakan","Active products":"Produk aktif","Revenue overview":"Ringkasan pendapatan","Last 7 days":"7 hari terakhir","Order status":"Status pesanan","Recent orders":"Pesanan terbaru","View all →":"Lihat semua →","No orders yet. Customer orders will appear here.":"Belum ada pesanan. Pesanan pelanggan akan muncul di sini.",
-"Order management":"Manajemen pesanan","Search order / customer":"Cari pesanan / pelanggan","↻ Refresh":"↻ Segarkan","Add menu product":"Tambah produk menu","PRODUCT NAME":"NAMA PRODUK","PRICE (¥)":"HARGA (¥)","DESCRIPTION":"DESKRIPSI","IMAGE URL (OPTIONAL)":"URL GAMBAR (OPSIONAL)","Describe your product":"Deskripsikan produk","Add product":"Tambah produk","Menu catalogue":"Katalog menu","No menu products.":"Belum ada produk menu.","Available":"Tersedia","Unavailable":"Tidak tersedia","Edit":"Ubah","Disable":"Nonaktifkan","Enable":"Aktifkan","Delete":"Hapus",
-"Customer directory":"Daftar pelanggan","Based on order history":"Berdasarkan riwayat pesanan","No customer orders yet.":"Belum ada pesanan pelanggan.","ALL-TIME ORDERS":"TOTAL PESANAN","ALL-TIME SALES":"TOTAL PENJUALAN","AVERAGE ORDER VALUE":"RATA-RATA NILAI PESANAN","COMPLETED ORDERS":"PESANAN SELESAI","Daily sales trend · Last 14 days":"Tren penjualan harian · 14 hari terakhir",
-"Financial overview":"Ringkasan keuangan","ORDER REVENUE":"PENDAPATAN PESANAN","CAPITAL ADDED":"MODAL MASUK","COST OF GOODS SOLD":"HARGA POKOK PENJUALAN","OPERATING EXPENSES":"BIAYA OPERASIONAL","GROSS PROFIT":"LABA KOTOR","NET PROFIT":"LABA BERSIH","Record a transaction":"Catat transaksi","TRANSACTION TYPE":"JENIS TRANSAKSI","AMOUNT (¥)":"JUMLAH (¥)","CATEGORY":"KATEGORI","TRANSACTION DATE":"TANGGAL TRANSAKSI","DESCRIPTION / NOTE":"DESKRIPSI / CATATAN","Save transaction":"Simpan transaksi","Transactions":"Transaksi","CASH INFLOW":"ARUS KAS MASUK","CASH OUTFLOW":"ARUS KAS KELUAR","NET CASH MOVEMENT":"PERUBAHAN KAS BERSIH","Operating expense":"Biaya operasional","Cost of goods sold (HPP)":"Harga pokok penjualan (HPP)","Capital contribution":"Setoran modal","Other income":"Pendapatan lain","No transactions recorded for this month.":"Belum ada transaksi pada bulan ini.",
-"Product performance":"Performa produk","PRODUCT":"PRODUK","UNITS SOLD":"UNIT TERJUAL","ITEM SALES":"PENJUALAN PRODUK","SIGNED-IN ACCOUNT":"AKUN YANG MASUK","ACCESS LEVEL":"TINGKAT AKSES","Administrator":"Administrator","PUBLIC SIGN-UP":"PENDAFTARAN PUBLIK","Disabled":"Dinonaktifkan","RESTAURANT":"RESTORAN","CURRENCY":"MATA UANG","DATABASE":"DATABASE","Sign in to dashboard":"Masuk ke dasbor","Sign in":"Masuk","EMAIL ADDRESS":"ALAMAT EMAIL","Password":"Kata sandi","RESTAURANT CONTROL CENTER · ADMIN ACCESS":"PUSAT KONTROL RESTORAN · AKSES ADMIN","Sign out":"Keluar",
-"new":"Baru","accepted":"Diterima","cooking":"Sedang dimasak","ready":"Siap","completed":"Selesai","rejected":"Ditolak","Order":"Pesanan","Customer":"Pelanggan","DATE":"TANGGAL","TOTAL":"TOTAL","STATUS":"STATUS","UPDATE":"UBAH STATUS",
-"Finance workspace":"Ruang kerja keuangan","Transactions":"Transaksi","No finance transactions this month.":"Belum ada transaksi keuangan bulan ini."
-},
-zh:{
-"RESTAURANT MANAGEMENT":"餐厅管理系统","OVERVIEW":"总览","BUSINESS":"业务","MANAGEMENT":"管理",
-"Dashboard":"仪表盘","Orders":"订单","Menu Management":"菜单管理","Customers":"顾客","Sales & Analytics":"销售与分析","Finance":"财务","Product Analytics":"商品分析","Staff & Access":"员工与权限","Settings":"设置","Restaurant Settings":"餐厅设置",
-"Your restaurant at a glance. Keep service moving.":"一览餐厅运营状况，保持服务顺畅。","● LIVE DATA":"● 实时数据",
-"TODAY'S REVENUE":"今日营业额","TODAY'S ORDERS":"今日订单","NEW / PENDING":"新订单 / 待处理","AVAILABLE MENU ITEMS":"在售菜单","Accepted orders today":"今日已接订单","Orders placed today":"今日创建订单","Waiting for action":"等待处理","Active products":"在售商品","Revenue overview":"收入概览","Last 7 days":"最近 7 天","Order status":"订单状态","Recent orders":"最新订单","View all →":"查看全部 →","No orders yet. Customer orders will appear here.":"暂无订单。顾客订单将在此显示。",
-"Order management":"订单管理","Search order / customer":"搜索订单 / 顾客","↻ Refresh":"↻ 刷新","Add menu product":"添加菜单商品","PRODUCT NAME":"商品名称","PRICE (¥)":"价格 (¥)","DESCRIPTION":"商品描述","IMAGE URL (OPTIONAL)":"图片链接（可选）","Describe your product":"填写商品描述","Add product":"添加商品","Menu catalogue":"菜单目录","No menu products.":"暂无菜单商品。","Available":"在售","Unavailable":"停售","Edit":"编辑","Disable":"停用","Enable":"启用","Delete":"删除",
-"Customer directory":"顾客列表","Based on order history":"根据订单记录","No customer orders yet.":"暂无顾客订单。","ALL-TIME ORDERS":"累计订单","ALL-TIME SALES":"累计销售额","AVERAGE ORDER VALUE":"平均订单金额","COMPLETED ORDERS":"已完成订单","Daily sales trend · Last 14 days":"每日销售趋势 · 最近 14 天",
-"Financial overview":"财务概览","ORDER REVENUE":"订单收入","CAPITAL ADDED":"新增资本","COST OF GOODS SOLD":"销售成本","OPERATING EXPENSES":"运营费用","GROSS PROFIT":"毛利润","NET PROFIT":"净利润","Record a transaction":"记录一笔交易","TRANSACTION TYPE":"交易类型","AMOUNT (¥)":"金额 (¥)","CATEGORY":"类别","TRANSACTION DATE":"交易日期","DESCRIPTION / NOTE":"描述 / 备注","Save transaction":"保存交易","Transactions":"交易记录","CASH INFLOW":"现金流入","CASH OUTFLOW":"现金流出","NET CASH MOVEMENT":"现金净变动","Operating expense":"运营费用","Cost of goods sold (HPP)":"销售成本（HPP）","Capital contribution":"资本投入","Other income":"其他收入","No transactions recorded for this month.":"本月暂无交易记录。",
-"Product performance":"商品表现","PRODUCT":"商品","UNITS SOLD":"售出数量","ITEM SALES":"商品销售额","SIGNED-IN ACCOUNT":"当前登录账户","ACCESS LEVEL":"访问级别","Administrator":"管理员","PUBLIC SIGN-UP":"公开注册","Disabled":"已关闭","RESTAURANT":"餐厅","CURRENCY":"货币","DATABASE":"数据库","Sign in to dashboard":"登录管理面板","Sign in":"登录","EMAIL ADDRESS":"电子邮箱","Password":"密码","RESTAURANT CONTROL CENTER · ADMIN ACCESS":"餐厅控制中心 · 管理员入口","Sign out":"退出登录",
-"new":"新订单","accepted":"已接单","cooking":"制作中","ready":"待取餐","completed":"已完成","rejected":"已拒绝","Order":"订单","Customer":"顾客","DATE":"日期","TOTAL":"总计","STATUS":"状态","UPDATE":"更新",
-"Finance workspace":"财务工作区","No finance transactions this month.":"本月暂无财务交易记录。"
-}
-};
-let adminLanguage=(function(){try{return localStorage.getItem("mala-house-lang")||"en"}catch(e){return "en"}})();
-let adminTranslating=false;
-function adminTranslate(value){const key=value.trim();if(!key)return value;const translated=(ADMIN_I18N[adminLanguage]||{})[key];return translated?value.replace(key,translated):value}
-function applyAdminLanguage(){
- document.documentElement.lang=adminLanguage==="zh"?"zh-CN":adminLanguage;
- document.querySelectorAll("#loginLang,#appLang").forEach(el=>el.value=adminLanguage);
- const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;adminTranslating=true;
- while(n=walker.nextNode()){if(["SCRIPT","STYLE"].includes(n.parentElement?.tagName))continue;if(n.__malaEnglish===undefined)n.__malaEnglish=n.nodeValue;const original=n.__malaEnglish;const output=adminLanguage==="en"?original:adminTranslate(original);if(n.nodeValue!==output)n.nodeValue=output;}
- document.querySelectorAll("input[placeholder],button[title],select[aria-label]").forEach(el=>{for(const attr of ["placeholder","title","aria-label"]){if(el.hasAttribute(attr)){const key="malaOriginal"+attr;if(!el.dataset[key])el.dataset[key]=el.getAttribute(attr);const original=el.dataset[key];el.setAttribute(attr,adminLanguage==="en"?original:adminTranslate(original));}}});
- adminTranslating=false;try{localStorage.setItem("mala-house-lang",adminLanguage)}catch(e){}
-}
-function setLanguage(value){adminLanguage=value;applyAdminLanguage()}
-const adminI18nObserver=new MutationObserver(()=>{if(!adminTranslating)applyAdminLanguage()});
-adminI18nObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
-applyAdminLanguage();
-(async function boot(){
- try{
-  await ensureClient();
-  const {data,error}=await db.auth.getSession();
-  if(error)throw error;
-  if(data.session){await verify(data.session.user);await start(data.session.user);}
- }catch(e){
-  $("loginError").textContent="Connection check: "+(e?.message||String(e));
- }
-})();
-window.addEventListener("error",e=>{
- if($("login")&&$("login").style.display!=="none")$("loginError").textContent="Page script error: "+(e.message||"Unknown error");
-});
-window.addEventListener("unhandledrejection",e=>{
- if($("login")&&$("login").style.display!=="none")$("loginError").textContent="Background error: "+(e.reason?.message||String(e.reason||"Unknown error"));
-});
-</script></body></html>
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MALA HOUSE | Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;
+  font-family:Inter,Arial,sans-serif;
+  background:#111310;color:#f5f1e8;
+  display:flex;align-items:center;justify-content:center;
+  padding:24px
+}
+.panel{
+  width:100%;max-width:430px;
+  background:#1b1e19;border:1px solid #34382f;
+  border-radius:22px;padding:38px;
+  box-shadow:0 25px 80px #0008
+}
+.logo{font-size:13px;letter-spacing:4px;color:#d99b54;font-weight:800}
+h1{font-size:32px;margin:18px 0 8px}
+.sub{color:#a9ad9f;font-size:14px;line-height:1.6}
+label{display:block;margin:24px 0 8px;font-size:13px;color:#d8d8ce}
+input{
+  width:100%;padding:15px;border-radius:10px;
+  border:1px solid #45493e;background:#111310;
+  color:white;font-size:15px;outline:none
+}
+input:focus{border-color:#d99b54}
+button{
+  width:100%;padding:15px;margin-top:24px;
+  border:0;border-radius:10px;background:#d99b54;
+  color:#17130e;font-weight:800;font-size:15px;
+  cursor:pointer
+}
+button:disabled{opacity:.6;cursor:wait}
+#message{font-size:13px;line-height:1.5;margin-top:18px;color:#f0a18c}
+#dashboard{display:none}
+.status{margin-top:25px;padding:16px;border-radius:12px;background:#262b22;color:#b9d7a4;font-size:14px}
+.logout{background:#353a31;color:white}
+</style>
+</head>
+<body>
+<div class="panel">
+  <div class="logo">MALA HOUSE</div>
+
+  <section id="login">
+    <h1>Admin Portal</h1>
+    <p class="sub">Sign in to manage your restaurant, orders and business operations.</p>
+
+    <form id="loginForm">
+      <label for="email">Email address</label>
+      <input id="email" type="email" autocomplete="username" required placeholder="admin@example.com">
+
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required placeholder="Enter your password">
+
+      <button id="loginButton" type="submit">Sign In</button>
+    </form>
+    <div id="message"></div>
+  </section>
+
+  <section id="dashboard">
+    <h1>Welcome, Admin.</h1>
+    <p class="sub">Your administrator account has been verified.</p>
+    <div class="status">✓ Authorized administrator access</div>
+    <p class="sub" id="accountEmail"></p>
+    <button class="logout" id="logoutButton">Sign Out</button>
+  </section>
+</div>
+
+<script>
+const SUPABASE_URL = "https://fbrlhzkvtjvatuihlhwh.supabase.co";
+const SUPABASE_KEY = "sb_publishable_huZCPN-jyYEUqeqLnXIKEQ_bHW1x30Q";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const loginSection = document.getElementById("login");
+const dashboard = document.getElementById("dashboard");
+const message = document.getElementById("message");
+const loginButton = document.getElementById("loginButton");
+
+function showDashboard(email) {
+  loginSection.style.display = "none";
+  dashboard.style.display = "block";
+  document.getElementById("accountEmail").textContent = email;
+}
+
+function showLogin() {
+  dashboard.style.display = "none";
+  loginSection.style.display = "block";
+}
+
+async function verifyAdmin(user) {
+  const { data, error } = await db
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!data) {
+    await db.auth.signOut();
+    throw new Error("This account is not authorized as an administrator.");
+  }
+
+  showDashboard(user.email);
+}
+
+document.getElementById("loginForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  message.textContent = "";
+  loginButton.disabled = true;
+  loginButton.textContent = "Verifying...";
+
+  try {
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    const { data, error } = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+    await verifyAdmin(data.user);
+
+  } catch (error) {
+    message.textContent = error.message;
+  } finally {
+    loginButton.disabled = false;
+    loginButton.textContent = "Sign In";
+  }
+});
+
+document.getElementById("logoutButton").addEventListener("click", async () => {
+  await db.auth.signOut();
+  showLogin();
+});
+
+(async () => {
+  const { data } = await db.auth.getSession();
+  if (data.session) {
+    try {
+      await verifyAdmin(data.session.user);
+    } catch (error) {
+      message.textContent = error.message;
+    }
+  }
+})();
+</script>
+</body>
+</html>
