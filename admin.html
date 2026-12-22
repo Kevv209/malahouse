@@ -3,122 +3,352 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MALA HOUSE — Admin</title>
+<title>MALA HOUSE | Admin Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f7f5ef;color:#20211f;font-family:Arial,sans-serif;min-height:100vh;display:grid;place-items:center;padding:20px}
-.card{background:#fffefa;border:1px solid #e9e5da;border-radius:22px;padding:32px;width:100%;max-width:420px;box-shadow:0 15px 45px #0000000d}
-.logo{font-size:35px;margin-bottom:12px}
-h1{margin:0;font-size:25px}
-.sub{color:#777b76;font-size:13px;line-height:1.6;margin:8px 0 25px}
-label{display:block;font-size:11px;font-weight:bold;margin:16px 0 7px;color:#686b65}
-input{width:100%;padding:13px;border:1px solid #e9e5da;border-radius:10px;font-size:14px}
-button{width:100%;margin-top:20px;padding:14px;border:0;border-radius:10px;background:#e76f35;color:white;font-weight:bold;font-size:14px;cursor:pointer}
-button:disabled{opacity:.6}
-#message{font-size:13px;line-height:1.5;margin-top:16px;color:#bd4d43}
-#dashboard{display:none}
-.small{font-size:12px;color:#777;margin-top:18px}
+:root{--bg:#f6f5f1;--paper:#fff;--ink:#242522;--muted:#85867f;--line:#ecebe5;--orange:#e8753d;--green:#32835d;--red:#c94d43;--shadow:0 5px 25px #25252209}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:0}
+#loginScreen{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login-card{background:white;padding:35px;border-radius:22px;width:100%;max-width:420px;box-shadow:var(--shadow)}
+.logo{font-size:30px}.login-card h1{margin:12px 0 5px}.muted{color:var(--muted)}
+.field{margin:16px 0}.field label{display:block;font-size:11px;font-weight:800;margin-bottom:7px;color:var(--muted)}
+.field input,.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white}
+.primary{background:var(--orange);color:white;padding:12px 16px;border-radius:10px;font-weight:800}
+.primary:hover{filter:brightness(.95)}.full{width:100%}
+#loginMessage{font-size:13px;color:var(--red);margin-top:12px}
+#app{display:none;min-height:100vh}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:245px;background:#242522;color:white;padding:25px 17px;display:flex;flex-direction:column;z-index:5}
+.brand{padding:5px 10px 28px;border-bottom:1px solid #ffffff20}
+.brand b{font-size:19px;letter-spacing:1px}.brand small{display:block;color:#aaa;margin-top:5px;font-size:10px;letter-spacing:2px}
+.nav-label{font-size:10px;color:#85867f;font-weight:800;letter-spacing:1.5px;margin:25px 10px 10px}
+.nav button{display:block;width:100%;text-align:left;color:#c9c9c3;background:transparent;padding:13px 12px;border-radius:10px;margin:3px 0;font-size:13px;font-weight:700}
+.nav button.active,.nav button:hover{background:#ffffff17;color:white}
+.sidebar-bottom{margin-top:auto;border-top:1px solid #ffffff20;padding-top:15px}
+.sidebar-bottom button{background:transparent;color:#ccc;padding:12px;width:100%;text-align:left}
+.main{margin-left:245px;padding:28px 34px;max-width:1600px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:27px;gap:15px}
+.topbar h1{font-size:25px;margin:0}.topbar p{font-size:12px;color:var(--muted);margin:6px 0 0}
+.user-pill{background:white;border:1px solid var(--line);padding:10px 14px;border-radius:30px;font-size:12px}
+.page{display:none}.page.active{display:block}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:22px}
+.stat,.panel{background:white;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.stat{padding:20px}.stat small{font-size:10px;font-weight:800;color:var(--muted);letter-spacing:1px}
+.stat strong{display:block;font-size:27px;margin:10px 0 5px}.stat span{font-size:11px;color:var(--muted)}
+.panel{padding:21px;margin-bottom:18px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:17px}
+.panel h3{font-size:16px;margin:0}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap}
+.secondary{background:#f1f0eb;color:var(--ink);padding:10px 13px;border-radius:9px;font-weight:700;font-size:12px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th{text-align:left;color:var(--muted);font-size:10px;letter-spacing:.8px;padding:12px;border-bottom:1px solid var(--line)}
+td{padding:14px 12px;border-bottom:1px solid var(--line);font-size:12px;vertical-align:middle}
+.status{display:inline-block;padding:6px 9px;border-radius:30px;font-size:10px;font-weight:800;background:#fff0d8;color:#94631e}
+.status.accepted{background:#e4f3e9;color:#32835d}.status.cooking{background:#e8effb;color:#456ca1}
+.status.ready,.status.completed{background:#e4f3e9;color:#32835d}.status.rejected{background:#fae8e6;color:#b74c43}
+.action-select{padding:8px;border:1px solid var(--line);border-radius:8px;background:white;font-size:11px}
+.menu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.menu-card{border:1px solid var(--line);border-radius:13px;padding:16px;background:#fff}
+.menu-card h4{margin:0 0 7px;font-size:14px}.menu-card p{font-size:11px;color:var(--muted);min-height:28px}
+.menu-price{font-size:19px;font-weight:800;margin:12px 0}
+.menu-actions{display:flex;gap:7px;flex-wrap:wrap}.menu-actions button{font-size:11px;padding:8px 10px;border-radius:8px;background:#f1f0eb}
+.menu-actions .danger{color:var(--red)}
+.form-grid{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+.empty{text-align:center;color:var(--muted);padding:35px 10px;font-size:13px}
+.notice{font-size:11px;color:var(--muted);line-height:1.6;margin-top:12px}
+.toast{position:fixed;bottom:22px;right:25px;background:#242522;color:white;padding:13px 18px;border-radius:10px;font-size:13px;display:none;z-index:20;box-shadow:var(--shadow)}
+@media(max-width:900px){.sidebar{width:190px}.main{margin-left:190px;padding:22px}.stats{grid-template-columns:repeat(2,1fr)}.menu-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.sidebar{position:static;width:100%;height:auto;padding:13px}.brand{padding:5px 8px 12px}.nav-label,.sidebar-bottom{display:none}.nav{display:flex;overflow:auto;gap:5px;margin-top:10px}.nav button{white-space:nowrap;width:auto;padding:10px}.main{margin:0;padding:17px}.topbar{align-items:flex-start}.user-pill{font-size:10px}.stats{gap:9px}.stat{padding:14px}.stat strong{font-size:22px}.menu-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<div class="card">
+
+<section id="loginScreen">
+ <div class="login-card">
   <div class="logo">🥢</div>
   <h1>MALA HOUSE</h1>
-  <p class="sub">Admin Portal<br>Sign in with an authorized administrator account.</p>
+  <p class="muted">Administrator portal</p>
+  <div class="field"><label>EMAIL ADDRESS</label><input id="email" type="email" placeholder="admin@example.com"></div>
+  <div class="field"><label>PASSWORD</label><input id="password" type="password" placeholder="Your password"></div>
+  <button class="primary full" id="loginBtn" onclick="login()">Sign in</button>
+  <div id="loginMessage"></div>
+ </div>
+</section>
 
-  <section id="login">
-    <label>EMAIL ADDRESS</label>
-    <input id="email" type="email" placeholder="admin@example.com" autocomplete="username">
-    <label>PASSWORD</label>
-    <input id="password" type="password" placeholder="Your password" autocomplete="current-password">
-    <button id="loginBtn" onclick="login()">Sign in to dashboard</button>
-    <div id="message"></div>
+<div id="app">
+ <aside class="sidebar">
+  <div class="brand"><b>🥢 MALA HOUSE</b><small>ADMINISTRATION</small></div>
+  <div class="nav-label">WORKSPACE</div>
+  <nav class="nav">
+   <button class="active" data-page="overview" onclick="showPage('overview',this)">▦ &nbsp; Overview</button>
+   <button data-page="orders" onclick="showPage('orders',this)">▤ &nbsp; Live Orders</button>
+   <button data-page="menu" onclick="showPage('menu',this)">☷ &nbsp; Menu Management</button>
+  </nav>
+  <div class="sidebar-bottom"><button onclick="logout()">↪ &nbsp; Sign out</button></div>
+ </aside>
+
+ <main class="main">
+  <header class="topbar">
+   <div><h1 id="pageTitle">Overview</h1><p>Welcome to your MALA HOUSE control center.</p></div>
+   <div class="user-pill" id="userEmail">Admin</div>
+  </header>
+
+  <section class="page active" id="page-overview">
+   <div class="stats">
+    <div class="stat"><small>TOTAL ORDERS</small><strong id="totalOrders">0</strong><span>All recorded orders</span></div>
+    <div class="stat"><small>NEW ORDERS</small><strong id="newOrders">0</strong><span>Waiting for action</span></div>
+    <div class="stat"><small>REVENUE</small><strong id="revenue">¥0</strong><span>Accepted and later stages</span></div>
+    <div class="stat"><small>MENU ITEMS</small><strong id="menuCount">0</strong><span>Available products</span></div>
+   </div>
+   <div class="panel">
+    <div class="panel-head"><h3>Recent orders</h3><button class="secondary" onclick="showPage('orders')">View all orders →</button></div>
+    <div id="recentOrders" class="empty">Loading orders...</div>
+   </div>
+   <div class="notice">Dashboard data is loaded from your Supabase database. Revenue here is based on orders that have been accepted and not rejected; it is not a payment reconciliation report.</div>
   </section>
 
-  <section id="dashboard">
-    <h2>Welcome, Admin! 👋</h2>
-    <p class="sub">Your account has been verified.</p>
-    <p id="adminEmail"></p>
-    <button onclick="logout()">Sign out</button>
-    <p class="small">MALA HOUSE · ADMIN ACCESS</p>
+  <section class="page" id="page-orders">
+   <div class="panel">
+    <div class="panel-head"><h3>All orders</h3><button class="secondary" onclick="loadOrders()">↻ Refresh</button></div>
+    <div id="ordersTable" class="empty">Loading orders...</div>
+   </div>
   </section>
+
+  <section class="page" id="page-menu">
+   <div class="panel">
+    <div class="panel-head"><h3>Add a menu item</h3></div>
+    <div class="form-grid">
+     <div class="field"><label>PRODUCT NAME</label><input id="newName" placeholder="e.g. Beef Malatang"></div>
+     <div class="field"><label>PRICE (¥)</label><input id="newPrice" type="number" min="0" step="0.01" placeholder="22"></div>
+    </div>
+    <div class="field"><label>DESCRIPTION</label><input id="newDescription" placeholder="Describe your product"></div>
+    <div class="field"><label>IMAGE URL (OPTIONAL)</label><input id="newImage" placeholder="https://..."></div>
+    <button class="primary" onclick="addMenuItem()">＋ Add menu item</button>
+    <div class="notice">Menu availability can be switched on or off. Price and menu changes are saved in Supabase.</div>
+   </div>
+   <div class="panel">
+    <div class="panel-head"><h3>Your menu</h3><button class="secondary" onclick="loadMenu()">↻ Refresh</button></div>
+    <div id="menuItems" class="menu-grid"><div class="empty">Loading menu...</div></div>
+   </div>
+  </section>
+ </main>
 </div>
+<div class="toast" id="toast"></div>
 
 <script>
-const SUPABASE_URL = "https://fbrlhzkvtjvatuihlhwh.supabase.co";
-const SUPABASE_KEY = "sb_publishable_huZCPN-jyYEUqeqLnXIKEQ_bHW1x30Q";
+const SUPABASE_URL="https://fbrlhzkvtjvatuihlhwh.supabase.co";
+const SUPABASE_KEY="sb_publishable_huZCPN-jyYEUqeqLnXIKEQ_bHW1x30Q";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null,orders=[],menu=[],channel=null;
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>"¥"+Number(n||0).toFixed(2);
+const pretty=s=>String(s||"new").charAt(0).toUpperCase()+String(s||"new").slice(1);
+
+function toast(message){
+ const el=document.getElementById("toast");
+ el.textContent=message;el.style.display="block";
+ clearTimeout(window.toastTimer);
+ window.toastTimer=setTimeout(()=>el.style.display="none",2800);
+}
+
+async function verifyAdmin(user){
+ const {data,error}=await db.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
+ if(error)throw error;
+ if(!data)throw new Error("This account is not registered as an administrator.");
+ return true;
+}
 
 async function login(){
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  const msg = document.getElementById("message");
-  const btn = document.getElementById("loginBtn");
+ const btn=document.getElementById("loginBtn"),msg=document.getElementById("loginMessage");
+ msg.textContent="";
+ btn.disabled=true;btn.textContent="Signing in...";
+ try{
+  const {data,error}=await db.auth.signInWithPassword({
+   email:document.getElementById("email").value.trim(),
+   password:document.getElementById("password").value
+  });
+  if(error)throw error;
+  await verifyAdmin(data.user);
+  await startApp(data.user);
+ }catch(e){
+  msg.textContent=e.message||"Unable to sign in.";
+  await db.auth.signOut();
+ }finally{
+  btn.disabled=false;btn.textContent="Sign in";
+ }
+}
 
-  msg.style.color = "#bd4d43";
-  msg.textContent = "";
-
-  if(!email || !password){
-    msg.textContent = "Please enter your email and password.";
-    return;
-  }
-
-  btn.disabled = true;
-  btn.textContent = "Checking account...";
-
-  try {
-    const {data,error} = await db.auth.signInWithPassword({email,password});
-    if(error) throw error;
-
-    const {data:admin,error:adminError} = await db
-      .from("admin_users")
-      .select("user_id")
-      .eq("user_id",data.user.id)
-      .maybeSingle();
-
-    if(adminError) throw adminError;
-
-    if(!admin){
-      await db.auth.signOut();
-      throw new Error("This account is not authorized as an admin.");
-    }
-
-    document.getElementById("login").style.display = "none";
-    document.getElementById("dashboard").style.display = "block";
-    document.getElementById("adminEmail").textContent = data.user.email;
-
-  } catch(error) {
-    msg.textContent = error.message || "Sign in failed.";
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "Sign in to dashboard";
-  }
+async function startApp(user){
+ currentUser=user;
+ document.getElementById("loginScreen").style.display="none";
+ document.getElementById("app").style.display="block";
+ document.getElementById("userEmail").textContent=user.email||"Admin";
+ await Promise.all([loadOrders(),loadMenu()]);
+ subscribeRealtime();
 }
 
 async function logout(){
-  await db.auth.signOut();
-  location.reload();
+ if(channel)await db.removeChannel(channel);
+ await db.auth.signOut();
+ location.reload();
 }
 
-db.auth.getSession().then(async ({data})=>{
-  if(!data.session) return;
+function showPage(page,button){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById("page-"+page).classList.add("active");
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ document.getElementById("pageTitle").textContent=page==="overview"?"Overview":page==="orders"?"Live Orders":"Menu Management";
+ if(page==="orders")loadOrders();
+ if(page==="menu")loadMenu();
+}
 
-  const user = data.session.user;
-  const {data:admin,error} = await db
-    .from("admin_users")
-    .select("user_id")
-    .eq("user_id",user.id)
-    .maybeSingle();
+async function loadOrders(){
+ const target=document.getElementById("ordersTable");
+ try{
+  const {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false}).limit(100);
+  if(error)throw error;
+  orders=data||[];
+  renderOrders();
+  renderOverview();
+ }catch(e){target.innerHTML='<div class="empty">Could not load orders: '+esc(e.message)+'</div>';}
+}
 
-  if(admin && !error){
-    document.getElementById("login").style.display = "none";
-    document.getElementById("dashboard").style.display = "block";
-    document.getElementById("adminEmail").textContent = user.email;
-  } else {
-    await db.auth.signOut();
-  }
+async function renderOrders(){
+ const target=document.getElementById("ordersTable");
+ if(!orders.length){
+  target.innerHTML='<div class="empty">No orders yet. New customer orders will appear here.</div>';
+  document.getElementById("recentOrders").innerHTML='<div class="empty">No orders yet.</div>';
+  return;
+ }
+ const ids=orders.map(o=>o.id);
+ const {data:items,error}=await db.from("order_items").select("*").in("order_id",ids);
+ if(error){
+  target.innerHTML='<div class="empty">Orders loaded, but order items could not be read: '+esc(error.message)+'</div>';
+  return;
+ }
+ const grouped={};
+ (items||[]).forEach(i=>(grouped[i.order_id]??=[]).push(i));
+ const rows=orders.map(o=>`
+  <tr>
+   <td><b>${esc(o.order_number||String(o.id).slice(0,8))}</b><br><span class="muted">${new Date(o.created_at).toLocaleString()}</span></td>
+   <td>${esc(o.customer_name||"Customer")}</td>
+   <td>${(grouped[o.id]||[]).map(i=>esc(i.item_name)+" × "+esc(i.quantity)).join("<br>")||"—"}</td>
+   <td><b>${money(o.total)}</b></td>
+   <td><span class="status ${esc(o.status)}">${esc(pretty(o.status))}</span></td>
+   <td><select class="action-select" onchange="changeStatus('${esc(o.id)}',this.value)">
+    ${["new","accepted","cooking","ready","completed","rejected"].map(s=>`<option value="${s}" ${o.status===s?"selected":""}>${pretty(s)}</option>`).join("")}
+   </select></td>
+  </tr>`).join("");
+ target.innerHTML=`<div class="table-wrap"><table><thead><tr><th>ORDER</th><th>CUSTOMER</th><th>ITEMS</th><th>TOTAL</th><th>STATUS</th><th>UPDATE</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+ document.getElementById("recentOrders").innerHTML=`<div class="table-wrap"><table><thead><tr><th>ORDER</th><th>CUSTOMER</th><th>TOTAL</th><th>STATUS</th></tr></thead><tbody>${orders.slice(0,5).map(o=>`<tr><td>${esc(o.order_number||String(o.id).slice(0,8))}</td><td>${esc(o.customer_name||"Customer")}</td><td>${money(o.total)}</td><td><span class="status ${esc(o.status)}">${esc(pretty(o.status))}</span></td></tr>`).join("")}</tbody></table></div>`;
+}
+
+async function changeStatus(id,status){
+ const {error}=await db.from("orders").update({status}).eq("id",id);
+ if(error){toast("Update failed: "+error.message);loadOrders();return;}
+ toast("Order status updated.");
+ await loadOrders();
+}
+
+async function loadMenu(){
+ const target=document.getElementById("menuItems");
+ try{
+  const {data,error}=await db.from("menu").select("*").order("created_at",{ascending:false});
+  if(error)throw error;
+  menu=data||[];
+  renderMenu();
+  renderOverview();
+ }catch(e){target.innerHTML='<div class="empty">Could not load menu: '+esc(e.message)+'</div>';}
+}
+
+function renderMenu(){
+ const target=document.getElementById("menuItems");
+ if(!menu.length){target.innerHTML='<div class="empty">No menu items found.</div>';return;}
+ target.innerHTML=menu.map(m=>`
+  <article class="menu-card">
+   <h4>${esc(m.name)}</h4>
+   <p>${esc(m.description||"No description")}</p>
+   <div class="menu-price">${money(m.price)}</div>
+   <div class="muted" style="font-size:11px;margin-bottom:12px">${m.is_available?"● Available":"○ Unavailable"}</div>
+   <div class="menu-actions">
+    <button onclick="editMenu('${esc(m.id)}')">Edit</button>
+    <button onclick="toggleMenu('${esc(m.id)}',${!m.is_available})">${m.is_available?"Disable":"Enable"}</button>
+    <button class="danger" onclick="deleteMenu('${esc(m.id)}')">Delete</button>
+   </div>
+  </article>`).join("");
+}
+
+async function addMenuItem(){
+ const name=document.getElementById("newName").value.trim();
+ const price=Number(document.getElementById("newPrice").value);
+ const description=document.getElementById("newDescription").value.trim();
+ const image_url=document.getElementById("newImage").value.trim()||null;
+ if(!name||!Number.isFinite(price)||price<=0){toast("Enter a product name and valid price.");return;}
+ const {error}=await db.from("menu").insert([{name,price,description,image_url,is_available:true}]);
+ if(error){toast("Could not add item: "+error.message);return;}
+ ["newName","newPrice","newDescription","newImage"].forEach(id=>document.getElementById(id).value="");
+ toast("Menu item added.");
+ await loadMenu();
+}
+
+async function editMenu(id){
+ const item=menu.find(m=>String(m.id)===String(id));
+ if(!item)return;
+ const name=prompt("Product name:",item.name);
+ if(name===null)return;
+ const priceText=prompt("Price (¥):",item.price);
+ if(priceText===null)return;
+ const description=prompt("Description:",item.description||"");
+ if(description===null)return;
+ const price=Number(priceText);
+ if(!name.trim()||!Number.isFinite(price)||price<=0){toast("Invalid name or price.");return;}
+ const {error}=await db.from("menu").update({name:name.trim(),price,description}).eq("id",id);
+ if(error){toast("Edit failed: "+error.message);return;}
+ toast("Menu item updated.");
+ await loadMenu();
+}
+
+async function toggleMenu(id,available){
+ const {error}=await db.from("menu").update({is_available:available}).eq("id",id);
+ if(error){toast("Could not update availability: "+error.message);return;}
+ toast(available?"Menu item enabled.":"Menu item disabled.");
+ await loadMenu();
+}
+
+async function deleteMenu(id){
+ if(!confirm("Delete this menu item?"))return;
+ const {error}=await db.from("menu").delete().eq("id",id);
+ if(error){toast("Delete failed: "+error.message);return;}
+ toast("Menu item deleted.");
+ await loadMenu();
+}
+
+function renderOverview(){
+ document.getElementById("totalOrders").textContent=orders.length;
+ document.getElementById("newOrders").textContent=orders.filter(o=>o.status==="new").length;
+ document.getElementById("revenue").textContent=money(orders.filter(o=>["accepted","cooking","ready","completed"].includes(o.status)).reduce((s,o)=>s+Number(o.total||0),0));
+ document.getElementById("menuCount").textContent=menu.length;
+}
+
+function subscribeRealtime(){
+ if(channel)return;
+ channel=db.channel("admin-live-updates")
+ .on("postgres_changes",{event:"*",schema:"public",table:"orders"},()=>loadOrders())
+ .on("postgres_changes",{event:"*",schema:"public",table:"order_items"},()=>loadOrders())
+ .on("postgres_changes",{event:"*",schema:"public",table:"menu"},()=>loadMenu())
+ .subscribe();
+}
+
+db.auth.getSession().then(async ({data,error})=>{
+ if(error||!data.session)return;
+ try{
+  await verifyAdmin(data.session.user);
+  await startApp(data.session.user);
+ }catch(e){
+  await db.auth.signOut();
+  document.getElementById("loginMessage").textContent=e.message;
+ }
 });
 </script>
 </body>
