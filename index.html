@@ -84,8 +84,7 @@ const SUPABASE_KEY="sb_publishable_huZCPN-jyYEUqeqLnXIKEQ_bHW1x30Q";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let menuLoaded=false;
 const FALLBACK_MENU=[{id:'classic',name:'Classic Malatang',cn:'经典麻辣烫',desc:'Build-your-own spicy soup with fresh ingredients.',price:15,emoji:'🍜'},{id:'beef',name:'Premium Beef Malatang',cn:'牛肉麻辣烫',desc:'A rich, warming bowl with tender beef slices.',price:22,emoji:'🥘'},{id:'tomato',name:'Tomato Egg Rice',cn:'番茄炒蛋饭',desc:'Chinese-style tomato and scrambled egg over rice.',price:12,emoji:'🍅'},{id:'dumplings',name:'Pork Dumplings',cn:'猪肉饺子',desc:'Juicy dumplings, served with a dipping sauce.',price:10,emoji:'🥟'}];
-let MENU=[];
-[{id:'classic',name:'Classic Malatang',cn:'经典麻辣烫',desc:'Build-your-own spicy soup with fresh ingredients.',price:15,emoji:'🍜'},{id:'beef',name:'Premium Beef Malatang',cn:'牛肉麻辣烫',desc:'A rich, warming bowl with tender beef slices.',price:22,emoji:'🥘'},{id:'tomato',name:'Tomato Egg Rice',cn:'番茄炒蛋饭',desc:'Chinese-style tomato and scrambled egg over rice.',price:12,emoji:'🍅'},{id:'dumplings',name:'Pork Dumplings',cn:'猪肉饺子',desc:'Juicy dumplings, served with a dipping sauce.',price:10,emoji:'🥟'}];
+let MENU=FALLBACK_MENU.slice();
 let cart={};
 const money=n=>'¥'+Number(n).toFixed(0);
 const I18N={
