@@ -24,13 +24,70 @@ main{margin-left:245px;padding:27px 30px;max-width:1700px}.top{display:flex;just
 <section class="page" id="p-settings"><div class="panel"><div class="head"><h3>Restaurant settings</h3></div><div class="kpis"><div class="kpi"><small>RESTAURANT</small><b>MALA HOUSE</b></div><div class="kpi"><small>CURRENCY</small><b>CNY · ¥</b></div><div class="kpi"><small>DATABASE</small><b>Supabase</b></div></div><p class="notice">Opening hours, tax rules, payment integrations and restaurant profile settings will need their own configuration fields and backend workflows.</p></div></section>
 </main></div><div class="toast" id="toast"></div>
 <script>
-const URL="https://fbrlhzkvtjvatuihlhwh.supabase.co",KEY="sb_publishable_huZCPN-jyYEUqeqLnXIKEQ_bHW1x30Q",db=supabase.createClient(URL,KEY);let user=null,orders=[],items=[],menu=[],charts={};
+const SUPABASE_URL="https://fbrlhzkvtjvatuihlhwh.supabase.co";
+const SUPABASE_KEY="sb_publishable_huZCPN-jyYEUqeqLnXIKEQ_bHW1x30Q";
+let db=null, clientInitError=null, user=null,orders=[],items=[],menu=[],charts={};
+function loadExternalScript(src){
+ return new Promise((resolve,reject)=>{
+  const existing=[...document.scripts].find(x=>x.src===src);
+  if(existing){if(existing.dataset.loaded==="yes")return resolve();existing.addEventListener("load",resolve,{once:true});existing.addEventListener("error",reject,{once:true});return;}
+  const tag=document.createElement("script");tag.src=src;tag.onload=()=>{tag.dataset.loaded="yes";resolve()};tag.onerror=()=>reject(new Error("Could not load "+src));document.head.appendChild(tag);
+ });
+}
+async function ensureClient(){
+ if(db)return db;
+ if(!window.supabase?.createClient){
+  const sources=[
+   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",
+   "https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.min.js"
+  ];
+  let loaded=false,lastError=null;
+  for(const src of sources){try{await loadExternalScript(src);if(window.supabase?.createClient){loaded=true;break;}}catch(e){lastError=e;}}
+  if(!loaded)throw new Error("Supabase library did not load. Check your internet connection or browser content blocker, then refresh. "+(lastError?.message||""));
+ }
+ db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ return db;
+}
 const $=id=>document.getElementById(id),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),money=n=>"¥"+Number(n||0).toFixed(2),isSale=o=>["accepted","cooking","ready","completed"].includes(o.status),key=d=>new Date(d).toLocaleDateString("en-CA");
 function toast(s){$("toast").textContent=s;$("toast").style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$("toast").style.display="none",2600)}
 function go(p){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));$("p-"+p).classList.add("active");document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.p===p));const names={dashboard:"Dashboard",orders:"Orders",menu:"Menu Management",customers:"Customers",analytics:"Sales & Analytics",finance:"Finance",products:"Product Analytics",staff:"Staff & Access",settings:"Restaurant Settings"};$("title").textContent=names[p];if(p==="orders")renderOrders();if(p==="customers")renderCustomers();if(p==="products")renderProducts()}
 async function verify(u){const {data,error}=await db.from("admin_users").select("user_id").eq("user_id",u.id).maybeSingle();if(error)throw error;if(!data)throw Error("This account is not an authorized administrator.")}
-async function login(){let b=$("loginBtn");b.disabled=true;b.textContent="Signing in…";$("loginError").textContent="";try{let {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error)throw error;await verify(data.user);await start(data.user)}catch(e){$("loginError").textContent=e.message;await db.auth.signOut()}finally{b.disabled=false;b.textContent="Sign in to dashboard"}}
-async function start(u){user=u;$("login").style.display="none";$("app").style.display="block";$("sideEmail").textContent=u.email;$("staffEmail").textContent=u.email;await loadAll();if(!window.live)window.live=db.channel("mala-house-admin").on("postgres_changes",{event:"*",schema:"public",table:"orders"},loadAll).on("postgres_changes",{event:"*",schema:"public",table:"order_items"},loadAll).on("postgres_changes",{event:"*",schema:"public",table:"menu"},loadMenu).subscribe()}
+async function login(){
+ const b=$("loginBtn"),msg=$("loginError");
+ b.disabled=true;b.textContent="Connecting…";msg.textContent="Checking secure connection to Supabase…";
+ try{
+  await ensureClient();
+  const email=$("email").value.trim(),password=$("password").value;
+  if(!email||!password)throw new Error("Please enter both email and password.");
+  b.textContent="Signing in…";msg.textContent="Authenticating administrator…";
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  msg.textContent="Verifying administrator access…";
+  await verify(data.user);
+  msg.textContent="Login successful. Loading dashboard…";
+  await start(data.user);
+ }catch(e){
+  msg.textContent="Login error: "+(e?.message||String(e));
+  if(db){try{await db.auth.signOut()}catch(_){}}
+ }finally{
+  b.disabled=false;b.textContent="Sign in to dashboard";
+ }
+}
+window.login=login;
+async function start(u){
+ user=u;
+ $("login").style.display="none";$("app").style.display="block";
+ $("sideEmail").textContent=u.email;$("staffEmail").textContent=u.email;
+ await loadAll();
+ if(!window.Chart){
+  try{await loadExternalScript("https://cdn.jsdelivr.net/npm/chart.js");drawCharts();}
+  catch(e){toast("Charts library unavailable; other dashboard features can still work.");}
+ }
+ if(!window.live)window.live=db.channel("mala-house-admin")
+  .on("postgres_changes",{event:"*",schema:"public",table:"orders"},loadAll)
+  .on("postgres_changes",{event:"*",schema:"public",table:"order_items"},loadAll)
+  .on("postgres_changes",{event:"*",schema:"public",table:"menu"},loadMenu).subscribe();
+}
 async function logout(){if(window.live)await db.removeChannel(window.live);await db.auth.signOut();location.reload()}
 async function loadAll(){await Promise.all([loadOrders(),loadMenu()]);drawCharts()}
 async function loadOrders(){let {data,error}=await db.from("orders").select("*").order("created_at",{ascending:false}).limit(500);if(error){toast("Orders: "+error.message);return}orders=data||[];if(orders.length){let r=await db.from("order_items").select("*").in("order_id",orders.map(o=>o.id));if(r.error){toast("Order items: "+r.error.message);items=[]}else items=r.data||[]}else items=[];renderOrders();renderDashboard();renderAnalytics();renderCustomers();renderProducts()}
@@ -49,5 +106,20 @@ function renderCustomers(){let m={};orders.forEach(o=>{let n=o.customer_name||"G
 function renderProducts(){let m={};items.forEach(i=>{let n=i.item_name||"Unnamed";m[n]??={qty:0,sales:0};m[n].qty+=Number(i.quantity||0);m[n].sales+=Number(i.price||0)*Number(i.quantity||0)});let list=Object.entries(m).sort((a,b)=>b[1].qty-a[1].qty);$("productTable").innerHTML=list.length?`<div class="tablewrap"><table><thead><tr><th>PRODUCT</th><th>UNITS SOLD</th><th>ITEM SALES</th></tr></thead><tbody>${list.map(([n,v])=>`<tr><td>${esc(n)}</td><td>${v.qty}</td><td>${money(v.sales)}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">No product sales recorded.</div>'}
 function drawCharts(){if(!window.Chart)return;let days=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);days.push(key(d))}let vals=days.map(k=>orders.filter(o=>key(o.created_at)===k&&isSale(o)).reduce((s,o)=>s+Number(o.total||0),0));chart("revenueChart","bar",days.map(k=>new Date(k+"T12:00:00").toLocaleDateString("en",{weekday:"short"})),vals,"Revenue");chart("statusChart","doughnut",["New","Accepted","Cooking","Ready","Completed","Rejected"],["new","accepted","cooking","ready","completed","rejected"].map(s=>orders.filter(o=>o.status===s).length),"Orders");let ds=[];for(let i=13;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);ds.push(key(d))}chart("trendChart","line",ds.map(k=>new Date(k+"T12:00:00").toLocaleDateString("en",{month:"short",day:"numeric"})),ds.map(k=>orders.filter(o=>key(o.created_at)===k&&isSale(o)).reduce((s,o)=>s+Number(o.total||0),0)),"Sales")}
 function chart(id,type,labels,data,label){let el=$(id);if(!el)return;if(charts[id])charts[id].destroy();charts[id]=new Chart(el,{type,data:{labels,datasets:[{label,data,backgroundColor:type==="doughnut"?["#ed7842","#d9a15f","#7297c4","#68b88a","#9b83bd","#a95b50"]:type==="line"?"rgba(237,120,66,.15)":"#ed7842",borderColor:"#ed7842",borderWidth:type==="line"?2:0,borderRadius:5,fill:type==="line",tension:.35}]},options:{maintainAspectRatio:false,plugins:{legend:{display:type==="doughnut",labels:{color:"#aaa",font:{size:10}}}},scales:type==="doughnut"?{}:{x:{ticks:{color:"#999"},grid:{display:false}},y:{ticks:{color:"#999"},grid:{color:"#30332d"}}}}})}
-db.auth.getSession().then(async({data,error})=>{if(error||!data.session)return;try{await verify(data.session.user);await start(data.session.user)}catch(e){await db.auth.signOut();$("loginError").textContent=e.message}});
+(async function boot(){
+ try{
+  await ensureClient();
+  const {data,error}=await db.auth.getSession();
+  if(error)throw error;
+  if(data.session){await verify(data.session.user);await start(data.session.user);}
+ }catch(e){
+  $("loginError").textContent="Connection check: "+(e?.message||String(e));
+ }
+})();
+window.addEventListener("error",e=>{
+ if($("login")&&$("login").style.display!=="none")$("loginError").textContent="Page script error: "+(e.message||"Unknown error");
+});
+window.addEventListener("unhandledrejection",e=>{
+ if($("login")&&$("login").style.display!=="none")$("loginError").textContent="Background error: "+(e.reason?.message||String(e.reason||"Unknown error"));
+});
 </script></body></html>
