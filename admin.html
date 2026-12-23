@@ -9,6 +9,29 @@
 :root{--bg:#10110f;--panel:#1a1c19;--panel2:#222520;--line:#34382f;--gold:#d8a45f;--gold2:#f0c98f;--text:#f4f1e9;--muted:#a9aa9f;--green:#9bc49a;--red:#df8b7f}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:11px 15px;background:var(--gold);color:#191710;font-weight:750}button.secondary{background:#30342d;color:var(--text);border:1px solid var(--line)}button.danger{background:#492b28;color:#ffd9d3;border:1px solid #75443d}button:disabled{opacity:.45;cursor:not-allowed}input,select,textarea{width:100%;background:#11130f;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--gold)}label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}.hidden{display:none!important}.muted{color:var(--muted)}.gold{color:var(--gold2)}.shell{max-width:1400px;margin:auto;padding:26px}.brand{letter-spacing:5px;color:var(--gold);font-size:13px;font-weight:900}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:28px}.top h1{font-size:28px;margin:5px 0}.userline{color:var(--muted);font-size:13px}.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}.login{width:min(520px,100%);background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:38px;box-shadow:0 25px 90px #0008}.login h1{font-size:34px;margin:20px 0 8px}.field{margin:16px 0}.msg{margin-top:14px;color:var(--gold2);min-height:22px}.tabs{display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:22px}.tabs button{background:transparent;color:var(--muted);border:1px solid transparent}.tabs button.active{background:#30291f;color:var(--gold2);border-color:#685137}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:20px 0}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:19px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:26px;margin-top:8px}.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0 16px}.section-head h2{margin:0;font-size:21px}.grid{display:grid;grid-template-columns:1.3fr .7fr;gap:16px}.orders{display:grid;gap:12px}.order{background:#20231e;border:1px solid var(--line);border-radius:14px;padding:16px}.order-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.order h3{margin:0 0 4px}.pill{display:inline-block;border-radius:30px;padding:4px 9px;background:#34382f;color:var(--gold2);font-size:11px;text-transform:uppercase;letter-spacing:.7px}.pill.new{background:#44351f}.pill.completed{background:#233b2b;color:#b7e1b8}.pill.rejected{background:#482925;color:#ffc1b7}.order-items{color:var(--muted);font-size:13px;margin:12px 0}.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{padding:8px 11px;font-size:12px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:570px}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:600}.menu-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.menu-form .wide{grid-column:1/-1}.menu-list{display:grid;gap:10px}.menu-row{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px;background:#20231e;border:1px solid var(--line);border-radius:12px}.menu-row strong{display:block}.menu-row small{color:var(--muted)}.empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}.notice{background:#30291f;border:1px solid #685137;color:#f0d6b2;padding:14px;border-radius:12px;margin:12px 0}.bar{height:9px;background:#33382f;border-radius:10px;overflow:hidden;margin-top:8px}.bar span{display:block;height:100%;background:var(--gold);width:0}.footer{color:#777d70;font-size:12px;text-align:center;padding:30px 0}.toast{position:fixed;right:20px;bottom:20px;background:#282d25;border:1px solid var(--line);padding:13px 17px;border-radius:12px;display:none;max-width:90vw}.toast.show{display:block}
 @media(max-width:850px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:1fr}.shell{padding:17px}.login{padding:27px}}@media(max-width:480px){.stats{grid-template-columns:1fr 1fr}.stat strong{font-size:21px}.top{align-items:flex-start}.menu-form{grid-template-columns:1fr}.menu-form .wide{grid-column:auto}}
+
+/* MALA HOUSE ADMIN — visual refresh */
+:root{--bg:#0b0d0b;--panel:#141814;--panel2:#1b211b;--line:#2b342c;--gold:#d9a765;--gold2:#f2d2a0;--text:#f7f3eb;--muted:#a4ad9f;--green:#91c99d;--red:#e18b7f;--shadow:0 18px 55px #0005}
+body{background:radial-gradient(ellipse at 12% -10%,#302416 0,transparent 34%),radial-gradient(ellipse at 100% 0%,#1b2a20 0,transparent 28%),var(--bg);letter-spacing:.01em}
+.shell{max-width:1500px;padding:34px clamp(16px,3vw,42px)}
+.top{padding:22px 24px;border:1px solid #34372e;border-radius:22px;background:linear-gradient(120deg,#191b16ee,#111510ee);box-shadow:var(--shadow);margin-bottom:22px}
+.brand{letter-spacing:6px;font-size:11px}.top h1{font-size:clamp(27px,3vw,38px);letter-spacing:-.04em}.userline{margin-top:5px}
+.tabs{position:sticky;top:0;z-index:5;gap:7px;padding:10px;margin:0 0 26px;border:1px solid var(--line);border-radius:16px;background:#10130ff0;backdrop-filter:blur(16px);box-shadow:0 10px 30px #0004}
+.tabs button{padding:12px 17px;border-radius:11px;font-size:13px}.tabs button.active{background:linear-gradient(135deg,#3b3021,#29251d);border-color:#80623b;color:var(--gold2);box-shadow:inset 0 1px #ffffff12}
+.section-head{margin:18px 0}.section-head h2{font-size:23px;letter-spacing:-.025em}
+.stat,.panel{border-radius:20px;background:linear-gradient(145deg,#1a201a,#131713);border-color:#303a31;box-shadow:0 8px 30px #0002}
+.stat{position:relative;overflow:hidden;padding:22px;min-height:118px}.stat:after{content:"";position:absolute;width:90px;height:90px;border-radius:50%;right:-34px;top:-36px;background:#d9a7650c}.stat small{font-size:12px;letter-spacing:.04em}.stat strong{font-size:clamp(23px,2.2vw,30px);letter-spacing:-.04em;color:#fff;margin-top:13px}
+.panel{padding:23px}.grid{gap:18px}.order{background:#171d17;border-color:#303a31;border-radius:16px;padding:18px;transition:transform .18s,border-color .18s}.order:hover,.menu-row:hover{transform:translateY(-2px);border-color:#76603f}.order h3{font-size:16px}.pill{font-weight:800}.actions{gap:8px}.actions button{border-radius:9px}.menu-row{background:#171d17;border-color:#303a31;border-radius:15px;padding:16px;transition:.18s}.menu-row strong{font-size:15px}.menu-row small{display:block;margin-top:4px}
+button{transition:transform .16s,filter .16s,box-shadow .16s}button:hover{filter:brightness(1.08);transform:translateY(-1px);box-shadow:0 7px 18px #0003}button:active{transform:translateY(0)}
+input,select,textarea{background:#0e130f;border-color:#303a31;border-radius:11px;padding:12px 13px}input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px #d9a76520}
+.login{background:linear-gradient(145deg,#1b211b,#111611);border-color:#4b4435;box-shadow:0 30px 100px #0009}.login h1{letter-spacing:-.05em}.login .brand{font-size:12px}
+.notice{background:linear-gradient(110deg,#33291c,#24251d);border-color:#6c5739;border-radius:14px}
+.footer{letter-spacing:.12em;text-transform:uppercase}
+.analytics-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin-top:16px}.chart-bars{height:210px;display:flex;align-items:end;gap:10px;padding:18px 8px 0;border-bottom:1px solid var(--line)}.chart-day{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:8px;min-width:0}.chart-day i{display:block;width:min(32px,75%);min-height:3px;border-radius:8px 8px 2px 2px;background:linear-gradient(180deg,#f0c98f,#a8753d);box-shadow:0 4px 14px #d9a76522}.chart-day small{font-size:10px;color:var(--muted)}.chart-day b{font-size:10px;color:var(--gold2);font-weight:600}.status-row{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.status-row:last-child{border:0}.status-track{height:7px;background:#30382f;border-radius:20px;overflow:hidden;margin-top:7px}.status-track span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#a87943,#f0c98f)}
+.finance-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.finance-form .wide{grid-column:1/-1}.finance-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:16px 0}.finance-kpi{padding:17px;border:1px solid var(--line);border-radius:15px;background:#111711}.finance-kpi small{color:var(--muted)}.finance-kpi strong{display:block;font-size:22px;margin-top:8px}.ledger-item{display:grid;grid-template-columns:1.2fr 1fr auto auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}.ledger-item:last-child{border:0}.positive{color:var(--green)}.negative{color:#ef9a8e}
+@media(max-width:850px){.analytics-grid{grid-template-columns:1fr}.finance-kpis{grid-template-columns:repeat(2,1fr)}.tabs{position:static;overflow:auto;flex-wrap:nowrap}.tabs button{white-space:nowrap}.shell{padding:16px}}
+@media(max-width:520px){.top{padding:18px;align-items:flex-start}.top h1{font-size:25px}.stats{gap:9px}.stat{padding:15px;min-height:100px}.stat strong{font-size:20px}.panel{padding:16px}.finance-form{grid-template-columns:1fr}.finance-form .wide{grid-column:auto}.ledger-item{grid-template-columns:1fr auto}.ledger-item .ledger-meta{grid-column:1/-1}}
+
 </style>
 </head>
 <body>
@@ -58,14 +81,18 @@
    </div>
   </section>
   <section id="tab-analytics" class="hidden">
-   <div class="section-head"><h2>Sales analytics</h2><button class="secondary" id="analyticsRefresh">Refresh</button></div>
-   <div class="stats"><div class="stat"><small>All-time revenue*</small><strong id="allRevenue">¥0</strong></div><div class="stat"><small>All orders</small><strong id="allOrders">0</strong></div><div class="stat"><small>Average order value*</small><strong id="avgOrder">¥0</strong></div><div class="stat"><small>Completed orders</small><strong id="completedOrders">0</strong></div></div>
-   <div class="panel"><h2>Best-selling items*</h2><div id="topProducts"></div><p class="muted" style="font-size:12px">*Revenue and product totals are calculated from the order records currently available in the database. Rejected orders are excluded from revenue.</p></div>
+   <div class="section-head"><div><h2>Performance overview</h2><div class="muted">A clear view of sales and restaurant activity.</div></div><button class="secondary" id="analyticsRefresh">Refresh</button></div>
+   <div class="stats"><div class="stat"><small>All-time order value*</small><strong id="allRevenue">¥0</strong></div><div class="stat"><small>Total orders</small><strong id="allOrders">0</strong></div><div class="stat"><small>Average order value*</small><strong id="avgOrder">¥0</strong></div><div class="stat"><small>Completed orders</small><strong id="completedOrders">0</strong></div></div>
+   <div class="analytics-grid"><div class="panel"><div class="section-head"><div><h2>Last 7 days</h2><div class="muted">Order value by order date</div></div></div><div id="salesChart" class="chart-bars"><div class="empty" style="width:100%">Loading sales data…</div></div></div><div class="panel"><h2>Order status</h2><div id="statusBreakdown"></div></div></div>
+   <div class="panel" style="margin-top:16px"><h2>Best-selling items</h2><div id="topProducts"></div><p class="muted" style="font-size:12px;margin-bottom:0">*Order value excludes rejected orders. It is not the same as confirmed cash revenue; use Financials for paid revenue and profit calculations.</p></div>
   </section>
   <section id="tab-finance" class="hidden">
-   <div class="section-head"><h2>Financial records</h2></div>
-   <div class="notice">The core order and menu dashboard is connected. Capital, expenses, cost of goods, and net profit need a separate finance ledger table before those figures can be calculated reliably. This section is intentionally not showing invented numbers.</div>
-   <div class="panel"><h2>Next finance setup</h2><p class="muted">We will add a secure ledger for capital contributions, ingredient costs, operating expenses, and other cash movements. Then this page can calculate gross profit, net profit, and cash flow from real records.</p></div>
+   <div class="section-head"><div><h2>Financial control</h2><div class="muted">Track capital, ingredient purchases, expenses and cash movement.</div></div><button class="secondary" id="financeRefresh">Refresh</button></div>
+   <div class="finance-kpis"><div class="finance-kpi"><small>Paid revenue</small><strong id="finRevenue">¥0</strong></div><div class="finance-kpi"><small>Capital added</small><strong id="finCapital">¥0</strong></div><div class="finance-kpi"><small>Total expenses</small><strong id="finExpenses">¥0</strong></div><div class="finance-kpi"><small>Net cash movement</small><strong id="finNet">¥0</strong></div></div>
+   <div class="grid"><div class="panel"><div class="section-head"><h2>Record a transaction</h2></div><form id="financeForm" class="finance-form"><input id="financeId" type="hidden"><div><label>Transaction type</label><select id="financeType" required><option value="capital">Capital contribution</option><option value="cogs">Ingredient / stock cost</option><option value="expense">Operating expense</option><option value="other_income">Other income</option></select></div><div><label>Amount (CNY ¥)</label><input id="financeAmount" type="number" min="0.01" step="0.01" required placeholder="0.00"></div><div><label>Date</label><input id="financeDate" type="date" required></div><div><label>Payment method (optional)</label><select id="financeMethod"><option value="">Not specified</option><option>Cash</option><option>Alipay</option><option>WeChat Pay</option><option>Bank transfer</option><option>Other</option></select></div><div class="wide"><label>Description</label><input id="financeDescription" maxlength="180" required placeholder="e.g. Beef, vegetables, rent, packaging…"></div><div class="wide actions"><button id="financeSaveBtn">Save transaction</button><button type="button" class="secondary" id="financeCancelBtn">Clear</button></div></form><p class="muted" style="font-size:12px;margin-bottom:0">Paid customer orders are counted automatically from the Orders table. Record only capital and non-order cash movements here to avoid double counting.</p></div>
+    <div class="panel"><h2>How profit is calculated</h2><div class="status-row"><span>Paid revenue</span><strong class="positive">+ Income</strong></div><div class="status-row"><span>Ingredient / stock costs</span><strong class="negative">− COGS</strong></div><div class="status-row"><span>Operating expenses</span><strong class="negative">− Expenses</strong></div><div class="status-row"><span>Capital contribution</span><strong>Cash inflow, not revenue</strong></div><p class="muted" style="font-size:12px;margin-bottom:0">Net cash movement includes capital. Operating profit excludes capital contributions and uses only paid orders minus recorded costs.</p></div>
+   </div>
+   <div class="panel" style="margin-top:16px"><div class="section-head"><h2>Transaction history</h2><select id="financeFilter" style="max-width:210px"><option value="all">All transactions</option><option value="capital">Capital</option><option value="cogs">Ingredient costs</option><option value="expense">Operating expenses</option><option value="other_income">Other income</option></select></div><div id="financeList"><div class="empty">Loading financial records…</div></div></div>
   </section>
   <div class="footer">MALA HOUSE · PRIVATE ADMIN AREA</div>
  </main>
@@ -75,7 +102,7 @@
 const SUPABASE_URL = "https://fbrlhzkvtjvatuihlhwh.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_huZCPN-jyYEUqeqLnXIKEQ_bHW1x30Q";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-let orders = [], menuItems = [], currentUser = null, channel = null;
+let orders = [], menuItems = [], financeRows = [], currentUser = null, channel = null;
 const $ = id => document.getElementById(id);
 const money = n => "¥" + Number(n || 0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc = s => String(s ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -137,7 +164,7 @@ function renderMenu(){
 function renderStats(){
  const today=new Date();today.setHours(0,0,0,0);
  const todays=orders.filter(o=>new Date(o.created_at)>=today);
- const revenue=todays.filter(o=>o.status!=="rejected").reduce((s,o)=>s+Number(o.total||0),0);
+ const revenue=todays.filter(o=>o.payment_status==="paid"&&o.status!=="rejected").reduce((s,o)=>s+Number(o.total||0),0);
  $("todayRevenue").textContent=money(revenue);$("todayOrders").textContent=todays.length;
  $("activeOrders").textContent=orders.filter(o=>["new","accepted","cooking","ready"].includes(String(o.status).toLowerCase())).length;
  $("availableMenu").textContent=menuItems.filter(m=>m.is_available).length;
@@ -148,10 +175,34 @@ function renderAnalytics(){
  $("allRevenue").textContent=money(total);$("allOrders").textContent=orders.length;
  $("avgOrder").textContent=money(valid.length?total/valid.length:0);
  $("completedOrders").textContent=orders.filter(o=>o.status==="completed").length;
- const products={};orders.filter(o=>o.status!=="rejected").forEach(o=>(o.order_items||[]).forEach(i=>{const k=i.item_name||"Item";products[k]=(products[k]||0)+Number(i.quantity||0)}));
+ const products={};valid.forEach(o=>(o.order_items||[]).forEach(i=>{const k=i.item_name||"Item";products[k]=(products[k]||0)+Number(i.quantity||0)}));
  const sorted=Object.entries(products).sort((a,b)=>b[1]-a[1]).slice(0,8);
  $("topProducts").innerHTML=sorted.length?sorted.map(([name,count])=>`<div style="margin:14px 0"><div style="display:flex;justify-content:space-between;gap:12px"><strong>${esc(name)}</strong><span class="muted">${count} sold</span></div><div class="bar"><span style="width:${Math.max(4,count/Math.max(...sorted.map(x=>x[1]))*100)}%"></span></div></div>`).join(""):'<div class="empty">No sales data yet.</div>';
+ const days=[];for(let i=6;i>=0;i--){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);const next=new Date(d);next.setDate(next.getDate()+1);const dayOrders=valid.filter(o=>{const t=new Date(o.created_at);return t>=d&&t<next});days.push({label:d.toLocaleDateString(undefined,{weekday:"short"}),value:dayOrders.reduce((a,o)=>a+Number(o.total||0),0)});}
+ const max=Math.max(1,...days.map(x=>x.value));$("salesChart").innerHTML=days.map(x=>`<div class="chart-day"><b>${x.value?money(x.value):""}</b><i style="height:${Math.max(3,x.value/max*145)}px"></i><small>${x.label}</small></div>`).join("");
+ const statuses=["new","accepted","cooking","ready","completed","rejected"];const maxStatus=Math.max(1,...statuses.map(st=>orders.filter(o=>String(o.status).toLowerCase()===st).length));
+ $("statusBreakdown").innerHTML=statuses.map(st=>{const n=orders.filter(o=>String(o.status).toLowerCase()===st).length;return `<div class="status-row"><div style="flex:1"><div style="display:flex;justify-content:space-between"><span style="text-transform:capitalize">${st}</span><strong>${n}</strong></div><div class="status-track"><span style="width:${n/maxStatus*100}%"></span></div></div></div>`}).join("");
 }
+async function loadFinance(){
+ const {data,error}=await db.from("finance_ledger").select("*").order("transaction_date",{ascending:false}).order("created_at",{ascending:false}).limit(500);
+ if(error){toast("Finance ledger: "+error.message+". Run the finance SQL setup first.");return}
+ financeRows=data||[];renderFinance();
+}
+function renderFinance(){
+ const paid=orders.filter(o=>o.payment_status==="paid"&&o.status!=="rejected").reduce((s,o)=>s+Number(o.total||0),0);
+ const capital=financeRows.filter(x=>x.type==="capital").reduce((s,x)=>s+Number(x.amount),0);
+ const costs=financeRows.filter(x=>["cogs","expense"].includes(x.type)).reduce((s,x)=>s+Number(x.amount),0);
+ const other=financeRows.filter(x=>x.type==="other_income").reduce((s,x)=>s+Number(x.amount),0);
+ const net=paid+capital+other-costs;
+ $("finRevenue").textContent=money(paid);$("finCapital").textContent=money(capital);$("finExpenses").textContent=money(costs);$("finNet").textContent=money(net);
+ const filter=$("financeFilter")?.value||"all";const rows=financeRows.filter(x=>filter==="all"||x.type===filter);
+ const labels={capital:"Capital contribution",cogs:"Ingredient / stock cost",expense:"Operating expense",other_income:"Other income"};
+ $("financeList").innerHTML=rows.length?rows.map(x=>`<div class="ledger-item"><div><strong>${esc(x.description)}</strong><div class="muted" style="font-size:12px">${esc(labels[x.type]||x.type)}</div></div><div class="ledger-meta muted" style="font-size:12px">${esc(x.transaction_date||"")} ${x.payment_method?"· "+esc(x.payment_method):""}</div><strong class="${["capital","other_income"].includes(x.type)?"positive":"negative"}">${["capital","other_income"].includes(x.type)?"+":"−"}${money(x.amount)}</strong><div class="actions"><button class="secondary" data-fin-edit="${esc(x.id)}">Edit</button><button class="danger" data-fin-delete="${esc(x.id)}">Delete</button></div></div>`).join(""):'<div class="empty">No financial transactions yet.</div>';
+}
+function resetFinanceForm(){ $("financeForm").reset();$("financeId").value="";$("financeDate").value=new Date().toISOString().slice(0,10);$("financeSaveBtn").textContent="Save transaction"; }
+async function saveFinance(e){e.preventDefault();const id=$("financeId").value;const payload={type:$("financeType").value,amount:Number($("financeAmount").value),transaction_date:$("financeDate").value,description:$("financeDescription").value.trim(),payment_method:$("financeMethod").value||null};if(!payload.description||!Number.isFinite(payload.amount)||payload.amount<=0){toast("Enter a valid description and amount.");return;}const result=id?await db.from("finance_ledger").update(payload).eq("id",id):await db.from("finance_ledger").insert({...payload,created_by:currentUser.id});if(result.error){toast("Could not save transaction: "+result.error.message);return;}toast(id?"Transaction updated":"Transaction saved");resetFinanceForm();await loadFinance();}
+function editFinance(id){const x=financeRows.find(r=>String(r.id)===String(id));if(!x)return;$("financeId").value=x.id;$("financeType").value=x.type;$("financeAmount").value=x.amount;$("financeDate").value=x.transaction_date;$("financeDescription").value=x.description;$("financeMethod").value=x.payment_method||"";$("financeSaveBtn").textContent="Update transaction";window.scrollTo({top:0,behavior:"smooth"});}
+async function deleteFinance(id){if(!confirm("Delete this financial record? This cannot be undone."))return;const {error}=await db.from("finance_ledger").delete().eq("id",id);if(error){toast("Delete failed: "+error.message);return;}toast("Transaction deleted");await loadFinance();}
 function resetMenuForm(){
  $("menuForm").reset();$("menuId").value="";$("menuFormTitle").textContent="Add menu item";$("menuSaveBtn").textContent="Save item";
 }
@@ -182,6 +233,7 @@ function subscribeRealtime(){
   .on("postgres_changes",{event:"*",schema:"public",table:"orders"},()=>loadOrders())
   .on("postgres_changes",{event:"*",schema:"public",table:"order_items"},()=>loadOrders())
   .on("postgres_changes",{event:"*",schema:"public",table:"menu"},()=>loadMenu())
+  .on("postgres_changes",{event:"*",schema:"public",table:"finance_ledger"},()=>loadFinance())
   .subscribe((status)=>{if(status==="SUBSCRIBED")$("connectionState").textContent="Connected · live updates active";});
 }
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();try{await signIn($("email").value.trim(),$("password").value)}catch(err){$("loginMsg").textContent=err.message||"Sign-in failed";}});
@@ -191,15 +243,16 @@ document.addEventListener("click",e=>{
  const st=e.target.closest("[data-status]");if(st)updateStatus(st.dataset.id,st.dataset.status); const paid=e.target.closest("[data-paid]");if(paid)confirmPayment(paid.dataset.paid);
  const ed=e.target.closest("[data-edit]");if(ed)editMenu(ed.dataset.edit);
  const del=e.target.closest("[data-delete]");if(del)deleteMenu(del.dataset.delete);
- const go=e.target.closest("[data-goto]");if(go)setTab(go.dataset.goto);
+ const go=e.target.closest("[data-goto]");if(go)setTab(go.dataset.goto); const fe=e.target.closest("[data-fin-edit]");if(fe)editFinance(fe.dataset.finEdit); const fd=e.target.closest("[data-fin-delete]");if(fd)deleteFinance(fd.dataset.finDelete);
 });
 $("menuForm").addEventListener("submit",saveMenu);$("menuCancelBtn").addEventListener("click",resetMenuForm);
 $("refreshBtn").addEventListener("click",loadAll);$("ordersRefresh").addEventListener("click",loadOrders);
 $("menuRefresh").addEventListener("click",loadMenu);$("analyticsRefresh").addEventListener("click",loadOrders);
 $("orderFilter").addEventListener("change",renderOrders);
+$("financeForm").addEventListener("submit",saveFinance);$("financeCancelBtn").addEventListener("click",resetFinanceForm);$("financeRefresh").addEventListener("click",loadFinance);$("financeFilter").addEventListener("change",renderFinance);resetFinanceForm();
 (async()=>{
  const {data:{session}}=await db.auth.getSession();
- if(session?.user){try{await verifyAdmin(session.user);showApp(session.user);await loadAll();subscribeRealtime()}catch(e){await db.auth.signOut();showLogin(e.message)}}
+ if(session?.user){try{await verifyAdmin(session.user);showApp(session.user);await loadAll();await loadFinance();subscribeRealtime()}catch(e){await db.auth.signOut();showLogin(e.message)}}
 })();
 </script>
 </body>
