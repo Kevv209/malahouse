@@ -120,7 +120,7 @@ function applyLanguage(){
   if(node.nodeValue!==val)node.nodeValue=val;
  }
  document.querySelectorAll("input[placeholder],textarea[placeholder],button[title],select[aria-label]").forEach(el=>{
-  for(const attr of ["placeholder","title","aria-label"]){if(el.hasAttribute(attr)){const k="malaOriginal"+attr;if(!el.dataset[k])el.dataset[k]=el.getAttribute(attr);const original=el.dataset[k];el.setAttribute(attr,language==="en"?original:translateText(original));}}
+  for(const attr of ["placeholder","title","aria-label"]){if(el.hasAttribute(attr)){const k="malaOriginal"+attr.replace(/-([a-z])/g,(_,c)=>c.toUpperCase());if(!el.dataset[k])el.dataset[k]=el.getAttribute(attr);const original=el.dataset[k];el.setAttribute(attr,language==="en"?original:translateText(original));}}
  });
  translating=false;
  try{localStorage.setItem("mala-house-lang",language)}catch(e){}
