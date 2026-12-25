@@ -242,7 +242,7 @@ async function loadPublicMenu(){
   const {data,error}=await db.from('menu').select('id,name,description,price,image_url,is_available').eq('is_available',true).order('created_at',{ascending:true});
   if(error)throw error;
   if(!data || !data.length)throw new Error("No available menu items were found in the database.");
-  MENU=data.map(row=>{const isTomatoEgg=/tomato/i.test(String(row.name||""))||String(row.name||"").includes("番茄炒蛋");return {id:String(row.id),dbId:row.id,name:isTomatoEgg?"Tomato Egg":row.name,cn:isTomatoEgg?"番茄炒蛋":"",desc:isTomatoEgg?"Chinese-style stir-fried eggs with fresh tomatoes.":(row.description||""),price:Number(row.price),image_url:isTomatoEgg?null:(row.image_url||null)};});
+  MENU=data.map(row=>{const originalName=String(row.name||"");const isTomatoEgg=/^tomato egg$/i.test(originalName.trim())||originalName.trim()==="番茄炒蛋";return {id:String(row.id),dbId:row.id,name:originalName,cn:isTomatoEgg?"番茄炒蛋":"",desc:isTomatoEgg?"Chinese-style stir-fried eggs with fresh tomatoes.":(row.description||""),price:Number(row.price),image_url:row.image_url||null};});
   menuLoaded=true;const hint=document.querySelector('.cart .hint');if(hint)hint.textContent=language==='id'?'Pesanan akan dikirim dengan aman ke MALA HOUSE.':'Your order will be securely submitted to MALA HOUSE.';renderMenu();renderCart();
  }catch(error){
   console.error("MALA HOUSE menu load error:",error);
