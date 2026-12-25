@@ -66,6 +66,33 @@ body{background:radial-gradient(ellipse at 90% 0%,#eee5d5 0,transparent 34%),var
 .food-art{height:164px;display:block;overflow:hidden;padding:0;background:#e9e0d2;filter:none}
 .food-photo{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
 @media(max-width:520px){.food-art{height:118px}}
+
+/* Signature menu refresh — clean editorial layout inspired by the supplied reference */
+.section-head{justify-content:center;text-align:center;margin:34px 0 24px}
+.section-head h2{font-family:Georgia,'Times New Roman',serif;font-size:clamp(34px,4vw,48px);font-style:italic;color:#6f1715;font-weight:600;letter-spacing:-.5px}
+.section-head h2:before,.section-head h2:after{content:' ';display:inline-block;width:44px;height:2px;background:#8b2420;vertical-align:middle;margin:0 18px}
+.section-head p{font-size:14px;color:#4d3931;margin-top:7px}
+.layout{display:block}
+.menu-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:22px;align-items:stretch}
+.food-card{grid-column:span 2;border-radius:18px;background:#fffaf1;border:1px solid #e7d8c5;box-shadow:0 8px 22px rgba(68,40,20,.09);overflow:hidden}
+.food-card:nth-child(4){grid-column:2 / span 2}
+.food-card:nth-child(5){grid-column:4 / span 2}
+.food-art{height:218px;position:relative;background:#e8d7c2;filter:none}
+.food-photo{width:100%;height:100%;object-fit:cover;display:block}
+.menu-badge{position:absolute;right:13px;top:12px;padding:8px 15px;border-radius:999px;font-size:13px;font-weight:800;box-shadow:0 3px 10px #0002;z-index:1}
+.menu-badge.popular,.menu-badge.large-badge{background:#8f1718;color:#fff6e7;border:1px solid #e2b86d}
+.menu-badge.signature{background:#f4d18b;color:#422719;border:1px solid #d8ae67}
+.menu-badge.size-badge{background:#f4d18b;color:#422719;border:1px solid #d8ae67}
+.food-info{padding:17px 19px 18px}
+.food-info h3{font-family:Georgia,'Times New Roman',serif;font-size:22px;line-height:1.18;color:#211510;margin:0 0 7px}
+.food-info p{font-size:13px;line-height:1.48;color:#51443b;min-height:58px}
+.food-bottom{margin-top:12px;align-items:center}
+.price{font-family:Georgia,serif;font-size:29px;color:#8c1718}
+.add-btn{background:#8d1718;color:#fff8ec;border:0;border-radius:12px;padding:11px 18px;font-size:13px;letter-spacing:0}
+.add-btn:hover{background:#6e1012}
+@media(max-width:900px){.menu-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.food-card,.food-card:nth-child(4),.food-card:nth-child(5){grid-column:auto}.food-art{height:180px}}
+@media(max-width:560px){.section-head h2:before,.section-head h2:after{width:20px;margin:0 8px}.menu-grid{grid-template-columns:1fr 1fr;gap:10px}.food-art{height:120px}.food-info{padding:11px}.food-info h3{font-size:15px}.food-info p{font-size:11px;min-height:60px}.price{font-size:20px}.add-btn{padding:8px 10px;font-size:11px}.menu-badge{font-size:10px;padding:5px 9px;right:7px;top:7px}}
+
 </style></head><body><div class="shell">
 <header class="topbar"><div class="brand"><div class="logo">🥢</div><div><strong>MALA HOUSE</strong><small>MALATANG &amp; CHINESE KITCHEN</small></div></div>
 <select id="languageSelect" class="language-select" aria-label="Language" onchange="setLanguage(this.value)"><option value="en">🇬🇧 English</option><option value="id">🇮🇩 Bahasa Indonesia</option><option value="zh">🇨🇳 中文</option></select>
@@ -152,11 +179,19 @@ function menuImage(item){
  return /^https?:\/\//i.test(url)?url:defaultMenuImage(item);
 }
 function renderMenu(){
- document.getElementById('menuGrid').innerHTML=MENU.map(item=>{
+ const cards=MENU.map(item=>{
   const image=escapeHTML(menuImage(item));
   const fallback=escapeHTML(defaultMenuImage(item));
-  return `<article class="food-card"><div class="food-art"><img class="food-photo" src="${image}" alt="${escapeHTML(item.name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${fallback}'"></div><div class="food-info"><h3>${escapeHTML(item.name)}</h3><p>${escapeHTML(item.cn||'')} ${item.cn?'· ':''}${escapeHTML(item.desc||'')}</p><div class="food-bottom"><span class="price">${money(item.price)}</span><button class="add-btn" onclick="addToCart('${String(item.id).replace(/[^a-zA-Z0-9_-]/g,'')}')">＋ ${language==="en"?"Add":language==="id"?"Tambah":"添加"}</button></div></div></article>`;
+  const name=String(item.name||'').toLowerCase();
+  let badge='';
+  if(name.includes('premium malatang') && !name.includes('beef')) badge='<span class="menu-badge popular">♛ Popular</span>';
+  else if(name.includes('premium beef')) badge='<span class="menu-badge signature">♛ Signature</span>';
+  else if(name.includes('(small)') || name.includes('small')) badge='<span class="menu-badge size-badge">Small</span>';
+  else if(name.includes('(large)') || name.includes('large')) badge='<span class="menu-badge large-badge">Large</span>';
+  const safeId=String(item.id).replace(/[^a-zA-Z0-9_-]/g,'');
+  return `<article class="food-card"><div class="food-art"><img class="food-photo" src="${image}" alt="${escapeHTML(item.name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${fallback}'">${badge}</div><div class="food-info"><h3>${escapeHTML(item.name)}</h3><p>${escapeHTML(item.cn||'')} ${item.cn?'· ':''}${escapeHTML(item.desc||'')}</p><div class="food-bottom"><span class="price">${money(item.price)}</span><button class="add-btn" onclick="addToCart('${safeId}')">＋ ${language==="en"?"Add":language==="id"?"Tambah":"添加"}</button></div></div></article>`;
  }).join('');
+ document.getElementById('menuGrid').innerHTML=cards;
  applyLanguage();
 }
 function addToCart(id){cart[id]=(cart[id]||0)+1;renderCart();toast(language==="en"?"Added to your cart":language==="id"?"Ditambahkan ke keranjang":"已加入购物车");}
