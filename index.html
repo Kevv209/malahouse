@@ -209,8 +209,8 @@ function renderMenu(){
    let badge='';
    if(name.includes('premium malatang') && !name.includes('beef')) badge='<span class="menu-badge popular">♛ Popular</span>';
    else if(name.includes('premium beef')) badge='<span class="menu-badge signature">♛ Signature</span>';
-   else if(name.includes('(small)') || name.includes('small')) badge='<span class="menu-badge size-badge">Small</span>';
-   else if(name.includes('(large)') || name.includes('large')) badge='<span class="menu-badge large-badge">Large</span>';
+   else if(name.includes('(small)') || name.includes('small') || (/dumpling/i.test(name) && /6\s*pieces?/i.test(name))) badge='<span class="menu-badge size-badge">Small*</span>';
+   else if(name.includes('(large)') || name.includes('large') || (/dumpling/i.test(name) && /8\s*pieces?/i.test(name))) badge='<span class="menu-badge large-badge">Large*</span>';
    const safeId=String(item.id).replace(/[^a-zA-Z0-9_-]/g,'');
    return `<article class="food-card"><div class="food-art"><img class="food-photo" src="${image}" alt="${escapeHTML(item.name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${fallback}'">${badge}</div><div class="food-info"><h3>${escapeHTML(item.name)}</h3><p>${escapeHTML(item.cn||'')} ${item.cn?'· ':''}${escapeHTML(item.desc||'')}</p><div class="food-bottom"><span class="price">${money(item.price)}</span><button class="add-btn" onclick="addToCart('${safeId}')">＋ ${language==="en"?"Add":language==="id"?"Tambah":"添加"}</button></div></div></article>`;
   }).join('');
@@ -222,8 +222,12 @@ function renderMenu(){
   const cards=other.map(item=>{
    const image=escapeHTML(menuImage(item));
    const fallback=escapeHTML(defaultMenuImage(item));
+   const name=String(item.name||'').toLowerCase();
+   let badge='';
+   if(name.includes('(small)') || name.includes('small') || (/dumpling/i.test(name) && /6\s*pieces?/i.test(name))) badge='<span class="menu-badge size-badge">Small*</span>';
+   else if(name.includes('(large)') || name.includes('large') || (/dumpling/i.test(name) && /8\s*pieces?/i.test(name))) badge='<span class="menu-badge large-badge">Large*</span>';
    const safeId=String(item.id).replace(/[^a-zA-Z0-9_-]/g,'');
-   return `<article class="food-card"><div class="food-art"><img class="food-photo" src="${image}" alt="${escapeHTML(item.name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${fallback}'"></div><div class="food-info"><h3>${escapeHTML(item.name)}</h3><p>${escapeHTML(item.cn||'')} ${item.cn?'· ':''}${escapeHTML(item.desc||'')}</p><div class="food-bottom"><span class="price">${money(item.price)}</span><button class="add-btn" onclick="addToCart('${safeId}')">＋ ${language==="en"?"Add":language==="id"?"Tambah":"添加"}</button></div></div></article>`;
+   return `<article class="food-card"><div class="food-art"><img class="food-photo" src="${image}" alt="${escapeHTML(item.name)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='${fallback}'">${badge}</div><div class="food-info"><h3>${escapeHTML(item.name)}</h3><p>${escapeHTML(item.cn||'')} ${item.cn?'· ':''}${escapeHTML(item.desc||'')}</p><div class="food-bottom"><span class="price">${money(item.price)}</span><button class="add-btn" onclick="addToCart('${safeId}')">＋ ${language==="en"?"Add":language==="id"?"Tambah":"添加"}</button></div></div></article>`;
   }).join('');
   otherSection=`<section class="menu-category"><h3 class="category-title">Other Dishes</h3><div class="category-grid">${cards}</div></section>`;
  }
